@@ -1,0 +1,43 @@
+[INFO] [1794230078.060637048] [map_container]: Load Library: /opt/ros/humble/lib/libmap_server_core.so
+[INFO] [1794230078.125879414] [map_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::CostmapFilterInfoServer>
+[INFO] [1794230078.126072886] [map_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapSaver>
+[INFO] [1794230078.126113740] [map_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[INFO] [1794230078.126149674] [map_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_map_server::MapServer>
+[INFO] [1794230078.410955390] [map_server]: 
+	map_server lifecycle node launched. 
+	Waiting on external lifecycle transitions to activate
+	See https://design.ros2.org/articles/node_lifecycle.html for more information.
+[INFO] [1794230078.411319781] [map_server]: Creating
+[INFO] [1794230078.449850450] [map_container]: Load Library: /opt/ros/humble/lib/libnav2_lifecycle_manager_core.so
+[INFO] [1794230078.454581324] [map_container]: Found class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[INFO] [1794230078.454777339] [map_container]: Instantiate class: rclcpp_components::NodeFactoryTemplate<nav2_lifecycle_manager::LifecycleManager>
+[INFO] [1794230078.610452837] [lifecycle_manager_localization]: Creating
+[INFO] [1794230078.675536706] [lifecycle_manager_localization]: [34m[1mCreating and initializing lifecycle service clients[0m[0m
+[INFO] [1794230078.728275047] [lifecycle_manager_localization]: [34m[1mStarting managed nodes bringup...[0m[0m
+[INFO] [1794230078.728404779] [lifecycle_manager_localization]: [34m[1mConfiguring map_server[0m[0m
+[INFO] [1794230078.733561783] [map_server]: Configuring
+[INFO] [1794230078.733908791] [map_io]: Loading yaml file: /workspace/one_drone/src/bringup/map/0928.yaml
+[INFO] [1794230078.735618357] [map_io]: resolution: 0.05
+[INFO] [1794230078.735734207] [map_io]: origin[0]: -18.7674
+[INFO] [1794230078.735771267] [map_io]: origin[1]: -20.8033
+[INFO] [1794230078.735797489] [map_io]: origin[2]: 0
+[INFO] [1794230078.735825002] [map_io]: free_thresh: 0.196
+[INFO] [1794230078.735850932] [map_io]: occupied_thresh: 0.65
+[INFO] [1794230078.735899498] [map_io]: mode: trinary
+[INFO] [1794230078.735931598] [map_io]: negate: 0
+[INFO] [1794230078.736831424] [map_io]: Loading image_file: /workspace/one_drone/src/bringup/map/0928.pgm
+[INFO] [1794230079.318229813] [map_io]: Read map /workspace/one_drone/src/bringup/map/0928.pgm: 624 X 685 map @ 0.05 m/cell
+[INFO] [1794230079.376144494] [lifecycle_manager_localization]: [34m[1mActivating map_server[0m[0m
+[INFO] [1794230079.376767098] [map_server]: Activating
+[INFO] [1794230079.378416258] [map_server]: Creating bond (map_server) to lifecycle manager.
+[INFO] [1794230079.497415877] [lifecycle_manager_localization]: Server map_server connected with bond.
+[INFO] [1794230079.497526516] [lifecycle_manager_localization]: [34m[1mManaged nodes are active[0m[0m
+[INFO] [1794230079.497558115] [lifecycle_manager_localization]: [34m[1mCreating bond timer...[0m[0m
+[INFO] [1794230144.266362755] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[INFO] [1794230144.267374588] [lifecycle_manager_localization]: Running Nav2 LifecycleManager rcl preshutdown (lifecycle_manager_localization)
+[INFO] [1794230144.267574785] [lifecycle_manager_localization]: [34m[1mTerminating bond timer...[0m[0m
+[INFO] [1794230144.303367602] [map_server]: Running Nav2 LifecycleNode rcl preshutdown (map_server)
+[INFO] [1794230144.303774440] [map_server]: Deactivating
+[INFO] [1794230144.303832607] [map_server]: Destroying bond (map_server) to lifecycle manager.
+[INFO] [1794230144.314393410] [map_server]: Cleaning up
+[INFO] [1794230144.314671939] [map_server]: Destroying bond (map_server) to lifecycle manager.

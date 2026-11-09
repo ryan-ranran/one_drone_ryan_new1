@@ -1,0 +1,6 @@
+[INFO] [1794222906.944371159] [decision_manager]: {"state": "WAIT_OFFBOARD", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794222916.706965635] [decision_manager]: {"state": "WAIT_TAKEOFF_COMPLETION", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794222956.204710635] [decision_manager]: {"state": "NO_WAYPOINTS", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794222967.732659985] [decision_manager]: {"state": "WAIT_OFFBOARD", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794222976.748088816] [decision_manager]: {"state": "WAIT_TAKEOFF_COMPLETION", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794223001.805578752] [decision_manager]: {"state": "WAIT_OFFBOARD", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}

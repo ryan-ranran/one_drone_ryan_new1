@@ -1,0 +1,2 @@
+[WARN] [1794150619.829546353] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=0.523s)
+[INFO] [1794150621.704494868] [flight_bridge]: ARM_SENT

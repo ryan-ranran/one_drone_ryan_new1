@@ -1,0 +1,140 @@
+[INFO] [1794146838.424866800] [mavros.mavros_node]: Starting mavros_node container
+[INFO] [1794146838.425305052] [mavros.mavros_node]: FCU URL: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600
+[INFO] [1794146838.425373976] [mavros.mavros_node]: GCS URL: 
+[INFO] [1794146838.425393978] [mavros.mavros_node]: UAS Prefix: /uas1
+[INFO] [1794146838.425410479] [mavros.mavros_node]: Starting mavros router node
+[INFO] [1794146838.500510777] [mavros.mavros_router]: Built-in SIMD instructions: ARM NEON
+[INFO] [1794146838.502524645] [mavros.mavros_router]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1794146838.502592527] [mavros.mavros_router]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1794146838.502634656] [mavros.mavros_router]: MAVROS Router started
+[INFO] [1794146838.508362020] [mavros.mavros_node]: Starting mavros uas node
+[INFO] [1794146838.859616960] [mavros.mavros_router]: Requested to add endpoint: type: 0, url: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600
+[INFO] [1794146838.859929991] [mavros.mavros_router]: Endpoint link[1000] created
+[INFO] [1794146838.870266691] [mavros.mavros_router]: link[1000] detected remote address 1.1
+[INFO] [1794146838.870372493] [mavros]: Plugin actuator_control ignored
+[INFO] [1794146838.871862892] [mavros]: Plugin adsb ignored
+[INFO] [1794146838.870409497] [mavros]: UAS Executor started, threads: 4
+[WARN] [1794146838.871758382] [mavros.mavros_router]: Message dropped: msgid: 42, source: 1.1, target: 0.0
+[INFO] [1794146838.895292692] [mavros.mavros_router]: link[1000] opened successfully
+[INFO] [1794146838.895557010] [mavros.mavros_router]: Requested to add endpoint: type: 2, url: /uas1
+[INFO] [1794146838.895736278] [mavros.mavros_router]: Endpoint link[1001] created
+[INFO] [1794146838.993596434] [mavros.mavros_router]: link[1001] opened successfully
+[INFO] [1794146839.031039566] [mavros]: Plugin altitude created
+[INFO] [1794146839.031349472] [mavros]: Plugin altitude initialized
+[INFO] [1794146839.031444815] [mavros]: Plugin cam_imu_sync ignored
+[INFO] [1794146839.031498320] [mavros]: Plugin camera ignored
+[INFO] [1794146839.031544616] [mavros]: Plugin cellular_status ignored
+[INFO] [1794146839.200469303] [mavros]: Plugin command created
+[INFO] [1794146839.200763957] [mavros]: Plugin command initialized
+[INFO] [1794146839.200888928] [mavros]: Plugin companion_process_status ignored
+[INFO] [1794146839.200949350] [mavros]: Plugin debug_value ignored
+[INFO] [1794146839.386446761] [mavros.distance_sensor]: DS: ~/downward: Loading config: id: 0
+frame_id: microvio_range
+orientation: PITCH_270
+field_of_view: 0.0
+send_tf: false
+[INFO] [1794146839.429679292] [mavros]: Plugin distance_sensor created
+[INFO] [1794146839.429982405] [mavros]: Plugin distance_sensor initialized
+[INFO] [1794146839.430081290] [mavros]: Plugin esc_status ignored
+[INFO] [1794146839.430387154] [mavros]: Plugin esc_telemetry ignored
+[INFO] [1794146839.430448993] [mavros]: Plugin fake_gps ignored
+[INFO] [1794146839.430503207] [mavros]: Plugin ftp ignored
+[INFO] [1794146839.430557671] [mavros]: Plugin geofence ignored
+[INFO] [1794146839.430613343] [mavros]: Plugin gimbal_control ignored
+[INFO] [1794146839.430669682] [mavros]: Plugin global_position ignored
+[INFO] [1794146839.430723229] [mavros]: Plugin gps_input ignored
+[INFO] [1794146839.430777443] [mavros]: Plugin gps_rtk ignored
+[INFO] [1794146839.430829531] [mavros]: Plugin gps_status ignored
+[INFO] [1794146839.430953460] [mavros]: Plugin guided_target ignored
+[INFO] [1794146839.431008924] [mavros]: Plugin hil ignored
+[INFO] [1794146839.431062137] [mavros]: Plugin home_position ignored
+[INFO] [1794146839.496378022] [mavros]: Plugin imu created
+[INFO] [1794146839.498717837] [mavros]: Plugin imu initialized
+[INFO] [1794146839.500830213] [mavros]: Plugin landing_target ignored
+[INFO] [1794146840.856586290] [mavros]: Plugin local_position created
+[INFO] [1794146840.856898487] [mavros]: Plugin local_position initialized
+[INFO] [1794146840.857017041] [mavros]: Plugin log_transfer ignored
+[INFO] [1794146840.857259939] [mavros]: Plugin mag_calibration_status ignored
+[INFO] [1794146840.857348948] [mavros]: Plugin manual_control ignored
+[INFO] [1794146840.857397286] [mavros]: Plugin mocap_pose_estimate ignored
+[INFO] [1794146840.857442749] [mavros]: Plugin mount_control ignored
+[INFO] [1794146840.857485461] [mavros]: Plugin nav_controller_output ignored
+[INFO] [1794146840.857527716] [mavros]: Plugin obstacle_distance ignored
+[INFO] [1794146840.857568845] [mavros]: Plugin obstacle_distance_3d ignored
+[INFO] [1794146840.857610390] [mavros]: Plugin odometry ignored
+[INFO] [1794146840.857651561] [mavros]: Plugin onboard_computer_status ignored
+[INFO] [1794146840.857692899] [mavros]: Plugin open_drone_id ignored
+[INFO] [1794146840.857734694] [mavros]: Plugin optical_flow ignored
+[INFO] [1794146840.857775865] [mavros]: Plugin param ignored
+[INFO] [1794146840.857816536] [mavros]: Plugin play_tune ignored
+[INFO] [1794146840.857857748] [mavros]: Plugin px4flow ignored
+[INFO] [1794146840.857898085] [mavros]: Plugin rallypoint ignored
+[INFO] [1794146840.857938673] [mavros]: Plugin rangefinder ignored
+[INFO] [1794146840.857978677] [mavros]: Plugin rc_io ignored
+[INFO] [1794146840.858020306] [mavros]: Plugin setpoint_accel ignored
+[INFO] [1794146840.858062310] [mavros]: Plugin setpoint_attitude ignored
+[INFO] [1794146840.858104189] [mavros]: Plugin setpoint_position ignored
+[INFO] [1794146840.983745060] [mavros]: Plugin setpoint_raw created
+[INFO] [1794146840.983921619] [mavros]: Plugin setpoint_raw initialized
+[INFO] [1794146840.983982917] [mavros]: Plugin setpoint_trajectory ignored
+[INFO] [1794146840.984003086] [mavros]: Plugin setpoint_velocity ignored
+[INFO] [1794146840.984019212] [mavros]: Plugin sim_state ignored
+[INFO] [1794146841.039353610] [mavros]: Plugin sys_status created
+[INFO] [1794146841.039550046] [mavros]: Plugin sys_status initialized
+[INFO] [1794146841.073777542] [mavros.time]: TM: Timesync mode: MAVLINK
+[INFO] [1794146841.092740512] [mavros]: Plugin sys_time created
+[INFO] [1794146841.092865691] [mavros]: Plugin sys_time initialized
+[INFO] [1794146841.092896193] [mavros]: Plugin tdr_radio ignored
+[INFO] [1794146841.092910903] [mavros]: Plugin terrain ignored
+[INFO] [1794146841.092923988] [mavros]: Plugin trajectory ignored
+[INFO] [1794146841.092936281] [mavros]: Plugin tunnel ignored
+[INFO] [1794146841.092947448] [mavros]: Plugin vfr_hud ignored
+[INFO] [1794146841.092958658] [mavros]: Plugin vibration ignored
+[INFO] [1794146841.092969992] [mavros]: Plugin vision_pose ignored
+[INFO] [1794146841.092981452] [mavros]: Plugin vision_speed ignored
+[INFO] [1794146841.092992703] [mavros]: Plugin waypoint ignored
+[INFO] [1794146841.093003537] [mavros]: Plugin wheel_odometry ignored
+[INFO] [1794146841.093015330] [mavros]: Plugin wind_estimation ignored
+[INFO] [1794146841.097896347] [mavros]: Built-in SIMD instructions: ARM NEON
+[INFO] [1794146841.097985564] [mavros]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1794146841.098003232] [mavros]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1794146841.098018900] [mavros]: MAVROS UAS via /uas1 started. MY ID 1.191, TARGET ID 1.1
+[INFO] [1794146841.099666852] [mavros.imu]: IMU: Attitude quaternion IMU detected!
+[INFO] [1794146841.113824729] [mavros.imu]: IMU: High resolution IMU detected!
+[INFO] [1794146841.175173072] [mavros.mavros_router]: link[1001] detected remote address 1.191
+[INFO] [1794146841.873627470] [mavros]: CON: Got HEARTBEAT, connected. FCU: PX4 Autopilot
+[INFO] [1794146841.879090209] [mavros.imu]: IMU: High resolution IMU detected!
+[INFO] [1794146841.896038483] [mavros.imu]: IMU: Attitude quaternion IMU detected!
+[WARN] [1794146843.895933624] [mavros.sys]: VER: broadcast request timeout, retries left 4
+[WARN] [1794146844.896668867] [mavros.sys]: VER: broadcast request timeout, retries left 3
+[INFO] [1794146845.890384230] [mavros.sys]: VER: 1.1: Capabilities         0x000000000000e8ff
+[INFO] [1794146845.890564205] [mavros.sys]: VER: 1.1: Flight software:     011100ff (d6f12ad1c4000000)
+[INFO] [1794146845.890607834] [mavros.sys]: VER: 1.1: Middleware software: 011100ff (d6f12ad1c4000000)
+[INFO] [1794146845.890643087] [mavros.sys]: VER: 1.1: OS software:         0c0c00ff (fb2fadf6f599c140)
+[INFO] [1794146845.890677341] [mavros.sys]: VER: 1.1: Board hardware:      00000036
+[INFO] [1794146845.890709219] [mavros.sys]: VER: 1.1: VID/PID:             1b8c:0036
+[INFO] [1794146845.890742472] [mavros.sys]: VER: 1.1: UID:                 3533511534343432
+[WARN] [1794146845.903468127] [mavros.sys]: VER: unicast request timeout, retries left 2
+[WARN] [1794146870.131390645] [mavros.time]: TM: RTT too high for timesync: 452.66 ms.
+[WARN] [1794146871.841224185] [mavros.time]: TM: RTT too high for timesync: 1063.63 ms.
+[WARN] [1794146872.008439074] [mavros.time]: TM: RTT too high for timesync: 130.94 ms.
+[WARN] [1794146882.883364603] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-128-0-18-1-0-0-0-0-0-0-0-0-131-191-1-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146882.884290445] [mavros.sys]: FCU: EVENT 8538897 with args -255-255-255-255-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146882.889625079] [mavros.sys]: FCU: EVENT 9077977 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146882.896502839] [mavros.sys]: FCU: EVENT 13835193 with args -124-0-126-0-17-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146882.898412867] [mavros.sys]: FCU: EVENT 10011251 with args -56-0-0-0-24-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146882.923624638] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146882.924137527] [mavros.sys]: FCU: EVENT 3087815 with args -0-64-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146882.924599906] [mavros.sys]: FCU: EVENT 79408 with args -32-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146882.924905755] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[WARN] [1794146882.925222857] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-130-0-2-48-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[WARN] [1794146884.890031805] [mavros.sys]: FCU: UNK(8): EVENT 11047904 with args -0-128-0-18-1-0-0-0-0-0-0-0-0-131-191-1-128-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146884.890348031] [mavros.sys]: FCU: EVENT 9077977 with args -255-255-255-255-7-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146884.890599911] [mavros.sys]: FCU: EVENT 13835193 with args -124-0-126-0-17-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146884.890769401] [mavros.sys]: FCU: EVENT 10011251 with args -56-0-0-0-24-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146884.891328505] [mavros.sys]: FCU: EVENT 377561 with args -8-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[ERROR] [1794146884.891475115] [mavros.sys]: FCU: EVENT 3087815 with args -0-64-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146884.891687946] [mavros.sys]: FCU: EVENT 79408 with args -32-0-0-0-20-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146884.891826139] [mavros.sys]: FCU: EVENT 6801787 with args -255-255-255-255-12-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[WARN] [1794146884.892059891] [mavros.sys]: FCU: UNK(8): EVENT 1914663 with args -0-130-0-2-48-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-0-
+[INFO] [1794146896.624602838] [rclcpp]: signal_handler(SIGINT/SIGTERM)

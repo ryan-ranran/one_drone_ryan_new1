@@ -1,0 +1,2 @@
+[INFO] [1794150551.078996811] [microvio]: Telemetry only: no arming, mode changes, setpoints, or external-vision writes
+[WARN] [1794150596.609557845] [microvio]: PX4 odometry reset: AIRBORNE_ORIGIN_INITIALIZED

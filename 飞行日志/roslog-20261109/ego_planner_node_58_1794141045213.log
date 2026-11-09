@@ -1,0 +1,3 @@
+[INFO] [1794141045.769917453] [ego_planner_node]: Vehicle radius 0.100 m + margin 0.100 m = inflation 0.200 m
+[WARN] [1794141045.804132521] [ego_planner_node]: grid_map/cam2body missing; using the upstream zero-translation optical transform
+[INFO] [1794141208.043268185] [rclcpp]: signal_handler(SIGINT/SIGTERM)

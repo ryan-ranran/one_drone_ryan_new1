@@ -1,0 +1,4 @@
+[WARN] [1794149963.403454884] [flight_bridge]: Adjusted yaw reference after estimator frame reset: -16.3 deg ENU
+[WARN] [1794149963.412026057] [flight_bridge]: Adjusted yaw reference after estimator frame reset: +24.5 deg ENU
+[WARN] [1794150011.659508517] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=0.503s)
+[INFO] [1794150013.302043940] [flight_bridge]: ARM_SENT

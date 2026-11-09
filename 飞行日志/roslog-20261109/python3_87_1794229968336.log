@@ -1,0 +1,18 @@
+[WARN] [1794229988.701400805] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794229990.724463479] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794229992.773983880] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794229994.776091952] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794229996.828649605] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794229998.873031470] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230000.877739340] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230002.880166500] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[ERROR] [1794230003.622694847] [flight_bridge]: BOOTSTRAP_ARMING_TIMEOUT
+[WARN] [1794230032.087248348] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230034.123419865] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230036.174400500] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230038.182757586] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230040.227453516] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230042.278976069] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230044.326099455] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[WARN] [1794230046.378646121] [flight_bridge]: Waiting for bootstrap feedback: RANGE_STALE(age=infs)
+[ERROR] [1794230047.072458036] [flight_bridge]: BOOTSTRAP_ARMING_TIMEOUT

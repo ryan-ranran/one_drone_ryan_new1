@@ -1,0 +1,3 @@
+[INFO] [1794225109.952218503] [microvio]: Telemetry only: no arming, mode changes, setpoints, or external-vision writes
+[WARN] [1794225141.644691419] [microvio]: PX4 odometry reset: AIRBORNE_ORIGIN_INITIALIZED
+[WARN] [1794225206.512207996] [microvio]: PX4 odometry reset: MAVROS_CONNECTION_LOST

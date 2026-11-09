@@ -1,0 +1,3 @@
+[INFO] [1794150551.073557843] [decision_manager]: {"state": "WAIT_OFFBOARD", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794150555.838943160] [decision_manager]: {"state": "WAIT_TAKEOFF_COMPLETION", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}
+[INFO] [1794150629.690097333] [decision_manager]: {"state": "NO_WAYPOINTS", "decision": "decision_1", "waypoint_index": null, "completed_laps": 0}

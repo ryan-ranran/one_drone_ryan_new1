@@ -1,0 +1,26 @@
+1794229965.7151878 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-09-21-12-45-712039-radxa-cubie-a7z-54
+1794229965.7155199 [INFO] [launch]: Default logging verbosity is set to INFO
+1794229965.8945382 [INFO] [launch.user]: Localization: microvio; depth perception: False; flight control: true. No camera mode: EGO plans without observed obstacles; depth health remains false.
+1794229966.3859417 [INFO] [mavros_node-1]: process started with pid [67]
+1794229966.3886356 [INFO] [microvio-2]: process started with pid [69]
+1794229966.3907273 [INFO] [modify_map_to_odom_node-3]: process started with pid [71]
+1794229966.4027412 [INFO] [component_container-4]: process started with pid [73]
+1794229966.4085581 [INFO] [ego_odom_adapter-5]: process started with pid [75]
+1794229966.4131651 [INFO] [ego_planner_node-6]: process started with pid [77]
+1794229966.4397445 [INFO] [traj_server-7]: process started with pid [79]
+1794229966.4421620 [INFO] [goal_manager-8]: process started with pid [81]
+1794229966.4442573 [INFO] [decision_manager-9]: process started with pid [83]
+1794229966.4463792 [INFO] [flight_bridge-10]: process started with pid [87]
+1794229966.9458759 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container 'map_container'
+1794229967.1187632 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container 'map_container'
+1794230071.6543117 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1794230072.3621645 [INFO] [modify_map_to_odom_node-3]: process has finished cleanly [pid 71]
+1794230072.3635497 [ERROR] [traj_server-7]: process has died [pid 79, exit code -6, cmd '/workspace/one_drone/install/ego_planner/lib/ego_planner/traj_server --ros-args -r __node:=traj_server --params-file /workspace/one_drone/install/bringup/share/bringup/params/ego_params.yaml --params-file /tmp/launch_params_1eg6brry -r planning/bspline:=/ego/planning/bspline -r position_cmd:=/ego/position_cmd'].
+1794230072.3649399 [INFO] [ego_odom_adapter-5]: process has finished cleanly [pid 75]
+1794230072.3656874 [INFO] [microvio-2]: process has finished cleanly [pid 69]
+1794230072.3664398 [INFO] [component_container-4]: process has finished cleanly [pid 73]
+1794230072.3674362 [INFO] [ego_planner_node-6]: process has finished cleanly [pid 77]
+1794230072.3682361 [INFO] [decision_manager-9]: process has finished cleanly [pid 83]
+1794230072.3726141 [INFO] [flight_bridge-10]: process has finished cleanly [pid 87]
+1794230072.4242182 [INFO] [goal_manager-8]: process has finished cleanly [pid 81]
+1794230072.5170462 [INFO] [mavros_node-1]: process has finished cleanly [pid 67]

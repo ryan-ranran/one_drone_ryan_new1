@@ -1,0 +1,9 @@
+[INFO] [1794229709.890158432] [ego_planner_node]: Vehicle radius 0.100 m + margin 0.100 m = inflation 0.200 m
+[WARN] [1794229709.901148094] [ego_planner_node]: grid_map/cam2body missing; using the upstream zero-translation optical transform
+[WARN] [1794229723.925788906] [ego_planner_node]: VIO reset: cleared occupancy and depth history
+[INFO] [1794229723.951052172] [ego_planner_node]: VIO reset: cleared map ready with new odometry
+[WARN] [1794229725.990194716] [ego_planner_node]: VIO reset: cleared occupancy and depth history
+[INFO] [1794229726.019636568] [ego_planner_node]: VIO reset: cleared map ready with new odometry
+[WARN] [1794229751.295539306] [ego_planner_node]: VIO reset: cleared occupancy and depth history
+[INFO] [1794229751.329158439] [ego_planner_node]: VIO reset: cleared map ready with new odometry
+[INFO] [1794229756.863928512] [rclcpp]: signal_handler(SIGINT/SIGTERM)

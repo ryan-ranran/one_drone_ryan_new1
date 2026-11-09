@@ -1,0 +1,185 @@
+[INFO] [1794141220.290261067] [mavros.mavros_node]: Starting mavros_node container
+[INFO] [1794141220.291356426] [mavros.mavros_node]: FCU URL: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600
+[INFO] [1794141220.291506465] [mavros.mavros_node]: GCS URL: 
+[INFO] [1794141220.292711198] [mavros.mavros_node]: UAS Prefix: /uas1
+[INFO] [1794141220.292772613] [mavros.mavros_node]: Starting mavros router node
+[INFO] [1794141220.407809604] [mavros.mavros_router]: Built-in SIMD instructions: ARM NEON
+[INFO] [1794141220.408114516] [mavros.mavros_router]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1794141220.408199890] [mavros.mavros_router]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1794141220.408250056] [mavros.mavros_router]: MAVROS Router started
+[INFO] [1794141220.410218777] [mavros.mavros_node]: Starting mavros uas node
+[INFO] [1794141220.703397756] [mavros.mavros_router]: Requested to add endpoint: type: 0, url: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600
+[INFO] [1794141220.708536014] [mavros.mavros_router]: Endpoint link[1000] created
+[INFO] [1794141220.716474357] [mavros]: Plugin actuator_control ignored
+[INFO] [1794141220.716622938] [mavros]: Plugin adsb ignored
+[INFO] [1794141220.727581320] [mavros]: UAS Executor started, threads: 4
+[ERROR] [1794141220.736353942] [mavros.mavros_router]: link[1000] open failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141220.742185316] [mavros.mavros_router]: Requested to add endpoint: type: 2, url: /uas1
+[INFO] [1794141220.742615059] [mavros.mavros_router]: Endpoint link[1001] created
+[INFO] [1794141220.797082557] [mavros.mavros_router]: link[1001] opened successfully
+[INFO] [1794141220.826680209] [mavros]: Plugin altitude created
+[INFO] [1794141220.827800360] [mavros]: Plugin altitude initialized
+[INFO] [1794141220.827912525] [mavros]: Plugin cam_imu_sync ignored
+[INFO] [1794141220.827937983] [mavros]: Plugin camera ignored
+[INFO] [1794141220.827954399] [mavros]: Plugin cellular_status ignored
+[INFO] [1794141220.970592946] [mavros]: Plugin command created
+[INFO] [1794141220.970876067] [mavros]: Plugin command initialized
+[INFO] [1794141220.970994149] [mavros]: Plugin companion_process_status ignored
+[INFO] [1794141220.971020523] [mavros]: Plugin debug_value ignored
+[INFO] [1794141221.167644088] [mavros.distance_sensor]: DS: ~/downward: Loading config: id: 0
+frame_id: microvio_range
+orientation: PITCH_270
+field_of_view: 0.0
+send_tf: false
+[INFO] [1794141221.195199779] [mavros]: Plugin distance_sensor created
+[INFO] [1794141221.196490136] [mavros]: Plugin distance_sensor initialized
+[INFO] [1794141221.198056530] [mavros]: Plugin esc_status ignored
+[INFO] [1794141221.198093779] [mavros]: Plugin esc_telemetry ignored
+[INFO] [1794141221.198110987] [mavros]: Plugin fake_gps ignored
+[INFO] [1794141221.198126946] [mavros]: Plugin ftp ignored
+[INFO] [1794141221.198144029] [mavros]: Plugin geofence ignored
+[INFO] [1794141221.198158445] [mavros]: Plugin gimbal_control ignored
+[INFO] [1794141221.198174237] [mavros]: Plugin global_position ignored
+[INFO] [1794141221.198188403] [mavros]: Plugin gps_input ignored
+[INFO] [1794141221.198204111] [mavros]: Plugin gps_rtk ignored
+[INFO] [1794141221.198219361] [mavros]: Plugin gps_status ignored
+[INFO] [1794141221.198235111] [mavros]: Plugin guided_target ignored
+[INFO] [1794141221.198249610] [mavros]: Plugin hil ignored
+[INFO] [1794141221.198264819] [mavros]: Plugin home_position ignored
+[INFO] [1794141221.323160582] [mavros]: Plugin imu created
+[INFO] [1794141221.323387370] [mavros]: Plugin imu initialized
+[INFO] [1794141221.323432286] [mavros]: Plugin landing_target ignored
+[INFO] [1794141221.369814876] [mavros]: Plugin local_position created
+[INFO] [1794141221.369983499] [mavros]: Plugin local_position initialized
+[INFO] [1794141221.370025998] [mavros]: Plugin log_transfer ignored
+[INFO] [1794141221.370043623] [mavros]: Plugin mag_calibration_status ignored
+[INFO] [1794141221.370058498] [mavros]: Plugin manual_control ignored
+[INFO] [1794141221.370193579] [mavros]: Plugin mocap_pose_estimate ignored
+[INFO] [1794141221.370212204] [mavros]: Plugin mount_control ignored
+[INFO] [1794141221.370223787] [mavros]: Plugin nav_controller_output ignored
+[INFO] [1794141221.370235078] [mavros]: Plugin obstacle_distance ignored
+[INFO] [1794141221.370245662] [mavros]: Plugin obstacle_distance_3d ignored
+[INFO] [1794141221.370256620] [mavros]: Plugin odometry ignored
+[INFO] [1794141221.370268078] [mavros]: Plugin onboard_computer_status ignored
+[INFO] [1794141221.370278661] [mavros]: Plugin open_drone_id ignored
+[INFO] [1794141221.370289869] [mavros]: Plugin optical_flow ignored
+[INFO] [1794141221.370300536] [mavros]: Plugin param ignored
+[INFO] [1794141221.370311161] [mavros]: Plugin play_tune ignored
+[INFO] [1794141221.370322619] [mavros]: Plugin px4flow ignored
+[INFO] [1794141221.370333452] [mavros]: Plugin rallypoint ignored
+[INFO] [1794141221.370344410] [mavros]: Plugin rangefinder ignored
+[INFO] [1794141221.370355327] [mavros]: Plugin rc_io ignored
+[INFO] [1794141221.370366077] [mavros]: Plugin setpoint_accel ignored
+[INFO] [1794141221.370377660] [mavros]: Plugin setpoint_attitude ignored
+[INFO] [1794141221.370389076] [mavros]: Plugin setpoint_position ignored
+[INFO] [1794141221.434651578] [mavros]: Plugin setpoint_raw created
+[INFO] [1794141221.434828367] [mavros]: Plugin setpoint_raw initialized
+[INFO] [1794141221.434871867] [mavros]: Plugin setpoint_trajectory ignored
+[INFO] [1794141221.434891533] [mavros]: Plugin setpoint_velocity ignored
+[INFO] [1794141221.434977448] [mavros]: Plugin sim_state ignored
+[INFO] [1794141221.517545064] [mavros]: Plugin sys_status created
+[INFO] [1794141221.517777269] [mavros]: Plugin sys_status initialized
+[INFO] [1794141221.542298545] [mavros.time]: TM: Timesync mode: MAVLINK
+[INFO] [1794141221.548138587] [mavros]: Plugin sys_time created
+[INFO] [1794141221.548495707] [mavros]: Plugin sys_time initialized
+[INFO] [1794141221.548551081] [mavros]: Plugin tdr_radio ignored
+[INFO] [1794141221.548568206] [mavros]: Plugin terrain ignored
+[INFO] [1794141221.548581706] [mavros]: Plugin trajectory ignored
+[INFO] [1794141221.548595456] [mavros]: Plugin tunnel ignored
+[INFO] [1794141221.548608289] [mavros]: Plugin vfr_hud ignored
+[INFO] [1794141221.548620705] [mavros]: Plugin vibration ignored
+[INFO] [1794141221.548633288] [mavros]: Plugin vision_pose ignored
+[INFO] [1794141221.548646622] [mavros]: Plugin vision_speed ignored
+[INFO] [1794141221.548658746] [mavros]: Plugin waypoint ignored
+[INFO] [1794141221.548672205] [mavros]: Plugin wheel_odometry ignored
+[INFO] [1794141221.548684996] [mavros]: Plugin wind_estimation ignored
+[INFO] [1794141221.552290778] [mavros]: Built-in SIMD instructions: ARM NEON
+[INFO] [1794141221.552379902] [mavros]: Built-in MAVLink package version: 2026.9.9
+[INFO] [1794141221.552398485] [mavros]: Known MAVLink dialects: common ardupilotmega ASLUAV AVSSUAS all csAirLink cubepilot development icarous loweheiser marsh paparazzi standard stemstudios storm32 uAvionix
+[INFO] [1794141221.552411526] [mavros]: MAVROS UAS via /uas1 started. MY ID 1.191, TARGET ID 1.1
+[INFO] [1794141221.644152679] [mavros.mavros_router]: link[1001] detected remote address 1.191
+[WARN] [1794141223.528345061] [mavros.sys]: VER: broadcast request timeout, retries left 4
+[WARN] [1794141224.530431778] [mavros.sys]: VER: broadcast request timeout, retries left 3
+[WARN] [1794141225.524044879] [mavros.sys]: VER: unicast request timeout, retries left 2
+[WARN] [1794141226.527918905] [mavros.sys]: VER: unicast request timeout, retries left 1
+[WARN] [1794141227.535322319] [mavros.sys]: VER: unicast request timeout, retries left 0
+[WARN] [1794141228.524564964] [mavros.sys]: VER: your FCU don't support AUTOPILOT_VERSION, switched to default capabilities
+[INFO] [1794141250.407728831] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141250.408408493] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141280.408119079] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141280.409089077] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141310.407836492] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141310.408529160] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141340.407949933] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141340.408950686] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141370.407769377] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141370.408463214] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141400.408026086] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141400.408753590] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[WARN] [1794141424.170721750] [rclcpp]: Failed to get parameters: fcu_url
+[WARN] [1794141426.167518427] [rclcpp]: Failed to get parameters: tgt_system
+[INFO] [1794141430.408116772] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141430.408736484] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141460.408202595] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141460.408734640] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141490.408675857] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141490.409465779] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141520.408704578] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141520.409059580] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141550.408820028] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141550.409511033] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141580.409051180] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141580.409765893] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141610.409213352] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141610.409858106] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141640.409664519] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141640.410693401] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141670.409763722] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141670.410473685] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141700.410073058] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141700.410594895] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141730.410186554] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141730.411141102] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141760.410182190] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141760.410782777] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141790.411445495] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141790.412044517] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141820.412271688] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141820.412628992] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141850.413470482] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141850.414001248] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141880.414214864] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141880.414818173] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141910.415225965] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141910.415851398] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141940.416047199] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141940.416793884] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794141970.416651810] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794141970.417264241] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142000.417278331] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142000.417928262] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142030.417747780] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142030.418285458] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142060.418661829] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142060.419232131] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142090.419001987] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142090.419664791] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142120.419585612] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142120.420255457] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142150.420288555] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142150.421214946] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142180.420789440] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142180.421564827] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142210.421020745] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142210.421700047] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142240.421901561] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142240.422918868] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142270.421860401] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142270.422372242] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142300.422386226] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142300.423007943] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142330.422691058] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142330.423029354] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142360.423731813] [mavros.mavros_router]: link[1000] trying to reconnect...
+[ERROR] [1794142360.424734243] [mavros.mavros_router]: link[1000] reconnect failed: DeviceError:serial:open: No such file or directory
+[INFO] [1794142373.866637005] [rclcpp]: signal_handler(SIGINT/SIGTERM)

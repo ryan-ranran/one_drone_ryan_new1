@@ -1,0 +1,26 @@
+1794229707.5859194 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-09-21-08-27-582772-radxa-cubie-a7z-69
+1794229707.5862610 [INFO] [launch]: Default logging verbosity is set to INFO
+1794229707.7633722 [INFO] [launch.user]: Localization: microvio; depth perception: False; flight control: true. No camera mode: EGO plans without observed obstacles; depth health remains false.
+1794229708.2477705 [INFO] [mavros_node-1]: process started with pid [82]
+1794229708.2484748 [INFO] [microvio-2]: process started with pid [84]
+1794229708.2489393 [INFO] [modify_map_to_odom_node-3]: process started with pid [86]
+1794229708.2493033 [INFO] [component_container-4]: process started with pid [88]
+1794229708.2496154 [INFO] [ego_odom_adapter-5]: process started with pid [90]
+1794229708.2498817 [INFO] [ego_planner_node-6]: process started with pid [92]
+1794229708.2501159 [INFO] [traj_server-7]: process started with pid [94]
+1794229708.2503557 [INFO] [goal_manager-8]: process started with pid [96]
+1794229708.2505853 [INFO] [decision_manager-9]: process started with pid [98]
+1794229708.2523727 [INFO] [flight_bridge-10]: process started with pid [100]
+1794229708.8151052 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container 'map_container'
+1794229708.8952599 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container 'map_container'
+1794229756.8720555 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1794229757.2034140 [INFO] [modify_map_to_odom_node-3]: process has finished cleanly [pid 86]
+1794229757.2389960 [ERROR] [traj_server-7]: process has died [pid 94, exit code -6, cmd '/workspace/one_drone/install/ego_planner/lib/ego_planner/traj_server --ros-args -r __node:=traj_server --params-file /workspace/one_drone/install/bringup/share/bringup/params/ego_params.yaml --params-file /tmp/launch_params_yty5ofph -r planning/bspline:=/ego/planning/bspline -r position_cmd:=/ego/position_cmd'].
+1794229757.4123442 [INFO] [microvio-2]: process has finished cleanly [pid 84]
+1794229757.4243889 [INFO] [ego_planner_node-6]: process has finished cleanly [pid 92]
+1794229757.4722719 [INFO] [component_container-4]: process has finished cleanly [pid 88]
+1794229757.5332391 [INFO] [flight_bridge-10]: process has finished cleanly [pid 100]
+1794229757.5980332 [ERROR] [goal_manager-8]: process has died [pid 96, exit code 1, cmd '/workspace/one_drone/install/goal_manager/lib/goal_manager/goal_manager --ros-args -r __node:=goal_manager --params-file /tmp/launch_params_2f7vip9z --params-file /tmp/launch_params_q3kap8g2 --params-file /tmp/launch_params_meawdkmf'].
+1794229757.6441231 [INFO] [ego_odom_adapter-5]: process has finished cleanly [pid 90]
+1794229757.6488979 [INFO] [decision_manager-9]: process has finished cleanly [pid 98]
+1794229757.7476959 [INFO] [mavros_node-1]: process has finished cleanly [pid 82]

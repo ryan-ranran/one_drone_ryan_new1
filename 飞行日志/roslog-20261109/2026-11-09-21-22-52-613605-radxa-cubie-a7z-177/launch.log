@@ -1,0 +1,28 @@
+1794230572.6157632 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-09-21-22-52-613605-radxa-cubie-a7z-177
+1794230572.6160994 [INFO] [launch]: Default logging verbosity is set to INFO
+1794230572.7514679 [INFO] [launch.user]: Localization: microvio; depth perception: False; flight control: true. No camera mode: EGO plans without observed obstacles; depth health remains false.
+1794230573.1272240 [INFO] [mavros_node-1]: process started with pid [190]
+1794230573.1280682 [INFO] [microvio-2]: process started with pid [192]
+1794230573.1288300 [INFO] [modify_map_to_odom_node-3]: process started with pid [194]
+1794230573.1295896 [INFO] [component_container-4]: process started with pid [196]
+1794230573.1303532 [INFO] [ego_odom_adapter-5]: process started with pid [198]
+1794230573.1310430 [INFO] [ego_planner_node-6]: process started with pid [200]
+1794230573.1319134 [INFO] [traj_server-7]: process started with pid [202]
+1794230573.1343300 [INFO] [goal_manager-8]: process started with pid [204]
+1794230573.1352279 [INFO] [decision_manager-9]: process started with pid [206]
+1794230573.1366644 [INFO] [flight_bridge-10]: process started with pid [225]
+1794230573.5795398 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container 'map_container'
+1794230573.6882019 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container 'map_container'
+1794230656.5517404 [WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+1794230656.8997908 [INFO] [modify_map_to_odom_node-3]: process has finished cleanly [pid 194]
+1794230657.0113320 [INFO] [ego_odom_adapter-5]: process has finished cleanly [pid 198]
+1794230657.0460579 [INFO] [decision_manager-9]: process has finished cleanly [pid 206]
+1794230657.0528696 [INFO] [component_container-4]: process has finished cleanly [pid 196]
+1794230657.1387594 [INFO] [ego_planner_node-6]: process has finished cleanly [pid 200]
+1794230657.2348197 [INFO] [flight_bridge-10]: process has finished cleanly [pid 225]
+1794230657.2692356 [INFO] [microvio-2]: process has finished cleanly [pid 192]
+1794230657.3043380 [INFO] [goal_manager-8]: process has finished cleanly [pid 204]
+1794230657.3436234 [INFO] [mavros_node-1]: process has finished cleanly [pid 190]
+1794230661.8779325 [ERROR] [traj_server-7]: process[traj_server-7] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+1794230661.8818817 [INFO] [traj_server-7]: sending signal 'SIGTERM' to process[traj_server-7]
+1794230661.8924439 [ERROR] [traj_server-7]: process has died [pid 202, exit code -15, cmd '/workspace/one_drone/install/ego_planner/lib/ego_planner/traj_server --ros-args -r __node:=traj_server --params-file /workspace/one_drone/install/bringup/share/bringup/params/ego_params.yaml --params-file /tmp/launch_params_fblaz816 -r planning/bspline:=/ego/planning/bspline -r position_cmd:=/ego/position_cmd'].

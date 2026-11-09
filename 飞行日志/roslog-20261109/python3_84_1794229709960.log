@@ -1,0 +1,4 @@
+[INFO] [1794229710.344249968] [microvio]: Telemetry only: no arming, mode changes, setpoints, or external-vision writes
+[WARN] [1794229723.912161337] [microvio]: PX4 odometry reset: PX4_RESET_COUNTER_CHANGED
+[WARN] [1794229725.979316775] [microvio]: PX4 odometry reset: PX4_RESET_COUNTER_CHANGED
+[WARN] [1794229751.291856828] [microvio]: PX4 odometry reset: PX4_RESET_COUNTER_CHANGED

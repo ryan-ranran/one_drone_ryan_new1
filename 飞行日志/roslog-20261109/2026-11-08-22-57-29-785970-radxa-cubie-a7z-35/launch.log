@@ -1,0 +1,15 @@
+1794149849.7888489 [INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-08-22-57-29-785970-radxa-cubie-a7z-35
+1794149849.7891891 [INFO] [launch]: Default logging verbosity is set to INFO
+1794149849.9721453 [INFO] [launch.user]: Localization: microvio; depth perception: False; flight control: true. No camera mode: EGO plans without observed obstacles; depth health remains false.
+1794149850.4754848 [INFO] [mavros_node-1]: process started with pid [48]
+1794149850.4762106 [INFO] [microvio-2]: process started with pid [50]
+1794149850.4767206 [INFO] [modify_map_to_odom_node-3]: process started with pid [52]
+1794149850.4771245 [INFO] [component_container-4]: process started with pid [54]
+1794149850.4775517 [INFO] [ego_odom_adapter-5]: process started with pid [56]
+1794149850.4779587 [INFO] [ego_planner_node-6]: process started with pid [58]
+1794149850.4783545 [INFO] [traj_server-7]: process started with pid [60]
+1794149850.4787364 [INFO] [goal_manager-8]: process started with pid [62]
+1794149850.4790990 [INFO] [decision_manager-9]: process started with pid [73]
+1794149850.4794073 [INFO] [flight_bridge-10]: process started with pid [78]
+1794149850.7947733 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/map_server' in container 'map_container'
+1794149850.8860836 [INFO] [launch_ros.actions.load_composable_nodes]: Loaded node '/lifecycle_manager_localization' in container 'map_container'
