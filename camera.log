@@ -1,0 +1,41 @@
+nohup: ignoring input
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-20-20-49-21-505271-radxa-cubie-a7z-304
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [launch.user]: 🚀 Launching as Normal ROS Node
+[INFO] [realsense2_camera_node-1]: process started with pid [305]
+[realsense2_camera_node-1] [0m[INFO] [1795178961.734035028] [camera.camera]: RealSense ROS v4.58.4[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.734238903] [camera.camera]: Built with LibRealSense v2.58.4[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.734266569] [camera.camera]: Running with LibRealSense v2.58.4[0m
+[realsense2_camera_node-1]  20/11 20:49:21,735 WARNING [281473473112224] (context.cpp:41) No valid configuration file found at : /root/.realsense-config.json loading defaults
+[realsense2_camera_node-1] [0m[INFO] [1795178961.883551528] [camera.camera]: Device with serial number 134322070243 was found.
+[realsense2_camera_node-1] [0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.883745819] [camera.camera]: Device with physical ID /sys/devices/platform/soc@3000000/12.usbc2/6a00000.xhci2-controller/xhci-hcd.41.auto/usb2/2-1/2-1:1.0/video4linux/video0 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.883815819] [camera.camera]: Device with name RealSense D430I was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.884967694] [camera.camera]: Device with port number 2-1 was found.[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.885060694] [camera.camera]: Device USB type: 3.2[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.885123903] [camera.camera]: Starting device RealSense D430I (Product ID: 0x0B4B)[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.885376444] [camera.camera]: getParameters...[0m
+[realsense2_camera_node-1] [33m[WARN] [1795178961.886591403] [camera.camera]: For the 'unite_imu_method' param update to take effect, re-enable either gyro or accel stream.[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886761736] [camera.camera]: JSON file is not provided[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886816194] [camera.camera]: Device Name: RealSense D430I[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886859819] [camera.camera]: Device Serial No: 134322070243[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886902986] [camera.camera]: Device physical port: /sys/devices/platform/soc@3000000/12.usbc2/6a00000.xhci2-controller/xhci-hcd.41.auto/usb2/2-1/2-1:1.0/video4linux/video0[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886945028] [camera.camera]: Device FW version: 5.17.3.10[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.886987653] [camera.camera]: Device Product ID: 0x0B4B[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178961.887037069] [camera.camera]: Sync Mode: Off[0m
+[realsense2_camera_node-1] [33m[WARN] [1795178961.990994444] [camera.camera]: re-enable the stream for the change to take effect.[0m
+[realsense2_camera_node-1] [33m[WARN] [1795178961.993797444] [camera.camera]: re-enable the stream for the change to take effect.[0m
+[realsense2_camera_node-1] [31m[ERROR] [1795178961.996298778] [camera.camera]: Given value, 63 is invalid. Set ROS param back to: 100[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.008593403] [camera.camera]: Stopping Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.008804319] [camera.camera]: Stopping Sensor: Motion Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.033622278] [camera.camera]: Starting Sensor: Depth Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.039820944] [camera.camera]: Open profile: stream_type: Infra(1), Format: Y8, Width: 640, Height: 480, FPS: 30[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.039950694] [camera.camera]: Open profile: stream_type: Infra(2), Format: Y8, Width: 640, Height: 480, FPS: 30[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.039984944] [camera.camera]: Open profile: stream_type: Depth(0), Format: Z16, Width: 640, Height: 480, FPS: 30[0m
+[realsense2_camera_node-1]  20/11 20:49:22,082 WARNING [281473473112224] (ds-calib-parsers.cpp:36) IMU Calibration is not available, default intrinsic and extrinsic will be used.
+[realsense2_camera_node-1]  20/11 20:49:22,082 ERROR [281473473112224] (ds-calib-parsers.cpp:193) Undefined platform with IMU, use default intrinsic/extrinsic data, PID: 2891
+[realsense2_camera_node-1] [0m[INFO] [1795178962.085205778] [camera.camera]: Starting Sensor: Motion Module[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.087441444] [camera.camera]: Open profile: stream_type: Accel(0)Format: MOTION_XYZ32F, FPS: 100[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.087560444] [camera.camera]: Open profile: stream_type: Gyro(0)Format: MOTION_XYZ32F, FPS: 200[0m
+[realsense2_camera_node-1] [0m[INFO] [1795178962.098013736] [camera.camera]: RealSense Node Is Up![0m
+[realsense2_camera_node-1] [33m[WARN] [1795178962.160761194] [camera.camera]: frame's time domain is HARDWARE_CLOCK. Timestamps may reset periodically.[0m
