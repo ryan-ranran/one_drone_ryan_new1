@@ -345,7 +345,7 @@ def setup(context):
         name='apriltag_align', output='screen',
         condition=IfCondition('true' if visual_enabled else 'false'),
         parameters=[common, str(Path(get_package_share_directory('apriltag_align')) /
-                                 'config/params.yaml')])
+                                'config/params.yaml')])
     flight_bridge = Node(
         package='flight_bridge', executable='flight_bridge',
         name='flight_bridge', output='screen',

@@ -27,7 +27,7 @@ class StereoCamera(Node):
         self.fps = float(self.get_parameter('fps').value)
         self.frame_id = self.get_parameter('frame_id').value
 
-        qos = QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT)
+        qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
         self.publishers_ = {
             'left': self.create_publisher(
                 Image, self.get_parameter('left_topic').value, qos),
@@ -38,14 +38,17 @@ class StereoCamera(Node):
         if self.publish_combined:
             self.publishers_['combined'] = self.create_publisher(
                 Image, self.get_parameter('combined_topic').value, qos)
+#打开摄像机       
         self.capture = cv2.VideoCapture(device, cv2.CAP_V4L2)
         if not self.capture.isOpened():
             raise RuntimeError(f'cannot open stereo camera {device}; '
                                'check the device path and stop any other user')
+#设置MJPG，高度，宽度，帧率
         self.capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
         self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
         self.capture.set(cv2.CAP_PROP_FPS, self.fps)
+    #检查相机是否接受了我们的画面高度，宽度
         actual_width = int(self.capture.get(cv2.CAP_PROP_FRAME_WIDTH))
         actual_height = int(self.capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
         if actual_width != self.width or actual_height != self.height:
@@ -59,6 +62,7 @@ class StereoCamera(Node):
             f'{self.fps:g} fps as OV9782 left/right topics')
         self.timer = self.create_timer(1.0 / self.fps, self.publish_frame)
 
+#把画面转换为ros
     @staticmethod
     def image_message(frame, stamp, frame_id):
         message = Image()
@@ -71,8 +75,10 @@ class StereoCamera(Node):
         message.data = frame.tobytes()
         return message
 
+#这个函数就是定时器调用的回调函数
     def publish_frame(self):
         ok, combined = self.capture.read()
+    #先后检查是否有帧数，是三通道，可以被1切为二
         if not ok or combined is None:
             self.get_logger().warning('failed to read a camera frame', throttle_duration_sec=2.0)
             return
@@ -86,10 +92,11 @@ class StereoCamera(Node):
                 f'combined frame width {combined.shape[1]} is not divisible by two',
                 throttle_duration_sec=2.0)
             return
-
+        #把画面一切为二
         midpoint = combined.shape[1] // 2
         left = combined[:, :midpoint]
         right = combined[:, midpoint:]
+        #统一时间戳，发布话题
         stamp = self.get_clock().now().to_msg()
         self.publishers_['left'].publish(
             self.image_message(left, stamp, self.frame_id + '_left'))
