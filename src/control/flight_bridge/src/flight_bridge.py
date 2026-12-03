@@ -388,16 +388,14 @@ class FlightBridge(Node):
     def on_status(self, msg):
         self.status = msg
         self.status_at = self.now()
-
+#这里是让vio重新设定
     def on_vio_reset(self, msg):
         self.bootstrap_ready_since = None
         self.reset_sensor_stamp = msg.stamp.sec + msg.stamp.nanosec * 1e-9
         self.ego_odom = None
         self.ego_odom_at = -math.inf
         self.hold_target = None
-        if self.takeoff_pending and self.bootstrap is None and self.state == 'TAKEOFF':
-            self.abort_takeoff('LOCALIZATION_RESET_DURING_TAKEOFF')
-        elif not self.takeoff_pending:
+        if not self.takeoff_pending:
             self.takeoff_target = None
         self.clear_command('VIO_RESET', cutoff=True)
 
@@ -457,7 +455,7 @@ class FlightBridge(Node):
             return math.inf
         velocity = self.ego_odom.twist.twist.linear
         return math.hypot(velocity.x, velocity.y) #用勾股定理算水平速度
-
+#所谓pending指的是正在起飞中
     def takeoff(self, _request, response):
         missing = []
         if self.state != 'IDLE':
