@@ -47,6 +47,11 @@ flight_bridge:
     visual_alignment_gain: 0.6 # base_link 标签偏差转换为水平对准速度的增益（1/s）
     visual_alignment_max_speed: 0.15 # 视觉对准阶段速度上限，低于普通巡航速度（m/s）
 
+    impact_command_topic: /imu_impact/command
+    impact_active_topic: /imu_impact/active
+    impact_state_topic: /imu_impact/state
+    impact_command_timeout: 0.5 # 撞击命令最大年龄；超时立即锁定当前位置
+    impact_command_speed_limit: 5.0 # flight_bridge 这里不额外设置接受的机体系撞击/回撤总水平或垂直速度上限 m/s
 
     arrival_position_deadband: 0.15 # 到点水平位置死区（m），同时满足速度条件才生效
     arrival_velocity_deadband: 0.10 # 到点轨迹水平速度阈值（m/s）

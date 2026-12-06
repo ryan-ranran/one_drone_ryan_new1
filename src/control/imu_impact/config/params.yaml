@@ -1,0 +1,19 @@
+imu_impact:
+  ros__parameters:
+    imu_topic: /mavros/imu/data
+    odom_topic: /ego/odom
+    flight_state_topic: /flight_state
+    command_topic: /imu_impact/command
+    active_topic: /imu_impact/active
+    state_topic: /imu_impact/state
+    imu_timeout: 0.3
+    odom_timeout: 0.5
+    imu_baseline_samples: 30
+    impact_speed: 0.15
+    retreat_speed: 0.25
+    retreat_distance: 0.5
+    approach_timeout: 420.0
+    retreat_timeout: 5.0
+    impact_acceleration_delta: 3.0
+    impact_imu_hold: 0.05
+    min_approach_time: 0.2

@@ -359,6 +359,14 @@ def setup(context):
                      'bootstrap_max_thrust': float(arg('bootstrap_max_thrust')),
                      'yaw_control': arg('yaw_control').lower() == 'true',
                      'visual_landing_enabled': visual_enabled}])
+    imu_impact = Node(
+        package='imu_impact', executable='imu_impact',
+        name='imu_impact', output='screen',
+        condition=IfCondition(arg('flight_control').lower()),
+        parameters=[common,
+                    str(Path(get_package_share_directory('imu_impact')) /
+                        'config/params.yaml'),
+                    {'imu_topic': '/' + mavros_ns + '/imu/data'}])
     rviz_tf_filter = Node(
         package='rviz_tf_shift', executable='tf_display_filter.py',
         name='rviz_tf_filter', output='screen',
@@ -398,6 +406,7 @@ def setup(context):
         goal_manager,                # RViz goal -> EGO target
         decision_manager,            # navigation ready -> selected decision -> ordered waypoints
         apriltag_align,              # downward tag -> base_link landing correction
+        imu_impact,                  # IMU-only impact, retreat, and release gate
         flight_bridge,               # EGO PositionCommand -> visual alignment -> PX4
         rviz_tf_filter,              # navigation TF only for RViz
         one_drone_rviz,

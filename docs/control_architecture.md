@@ -13,6 +13,7 @@
 | `trajectory_controller` | 速度前馈、位置误差反馈、速度限幅与到点死区 |
 | `yaw_manager` | 根据轨迹前瞻方向和前视 FOV 生成独立航向策略 |
 | `bootstrap_takeoff` | 无水平 odom 起飞阶段的高度/垂直速度闭环 |
+| `imu_impact` | 纯 IMU 冲击确认、受限前进和回撤；结束后锁定控制权 |
 | `flight_bridge` | 起飞、导航、悬停、降落和 OFFBOARD 退出处理 |
 | `mavros_adapter` | 内部 NED 与 MAVROS ENU 转换，发布设定值，异步请求模式和解锁 |
 
@@ -21,6 +22,14 @@
 打点规划需要当前位置和运行中的规划器，与起飞、OFFBOARD 和深度是否接入独立。无深度时没有实时障碍信息；先验 PGM 用于显示和打点，未知区域沿用可通行策略。
 
 OFFBOARD 中，有新鲜且数值有效的 EGO 指令和里程计时跟踪轨迹，没有时锁定当前位置；位置也不可用时发布零速度，不能保证实际定点。退出 OFFBOARD 后取消当前自动起飞和速度跟踪，不主动重新切入或解锁。定位重置清除地图、轨迹和旧目标；规划器身份变化也会使旧指令失效。
+
+## IMU 撞击
+
+飞机处于 `HOLD` 或 `CRUISE` 时，可调用 `/imu_impact/start` 发起一次沿机头前进的撞击。服务只判断 IMU 的三轴线加速度相对滚动基线是否出现持续冲击；定位与视觉不参与撞击确认。IMU 数据过期、基线不足、冲击前进超时或撞击命令中断时会立即停止，不允许继续盲目前进。
+
+冲击确认后，飞机按机身坐标向后回撤，回撤距离和超时均受配置限制。整个过程和完成后的锁定阶段不会再接收 `/ego/position_cmd`，`flight_bridge` 分别保持 `IMPACT` 和 `IMPACT_HOLD`。只能在回撤结束后调用 `/resume_navigation` 才恢复 EGO 控制。
+
+前进与回撤速度位于 [imu_impact/config/params.yaml](../src/control/imu_impact/config/params.yaml)；可在启动前修改，或在调用服务前使用 `ros2 param set /imu_impact impact_speed <m/s>` 调整前进速度。flight bridge 还会独立限制撞击命令的最大速度。
 
 `yaw_control: true` 使用轨迹速度和加速度前瞻生成 yaw；超出前视 FOV 时限制平移比例，到点死区内停止转向。`false` 保持初始机头方向，平移独立执行。参数位于 `src/control/flight_bridge/config/params.yaml`，总开关位于 `src/bringup/params/launch.yaml`。
 
@@ -37,6 +46,9 @@ OFFBOARD 中，有新鲜且数值有效的 EGO 指令和里程计时跟踪轨迹
 - `/flight_hold_reason`、`/flight_safety_status`：悬停原因、轨迹检查和 MAVROS 请求状态。
 - `/mavros/setpoint_raw/local`、`/mavros/setpoint_raw/attitude`：实际发送给 MAVROS 的设定值。
 - `/vio_health`、`/vio_diagnostics`、`/ego/depth_fresh`：定位和深度诊断，直接观察对应节点输出。
+- `/imu_impact/start`、`/imu_impact/cancel`：发起或取消一次 IMU 撞击。
+- `/imu_impact/state`、`/imu_impact/active`：撞击子状态和控制权。
+- `/resume_navigation`：撞击结束后显式恢复导航。
 
 ## 验证
 

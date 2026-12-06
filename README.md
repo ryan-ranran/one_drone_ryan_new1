@@ -161,6 +161,13 @@ startup:
 
 `flight_control: false` 不启动 `/takeoff` 服务，调用时会一直等待。修改配置后需要重启算法；已有实机节点应先在其启动终端按 `Ctrl+C` 退出。
 
+IMU 撞击功能只在 OFFBOARD 的 `HOLD` 或 `CRUISE` 状态下启用。可用
+`ros2 service call /imu_impact/start std_srvs/srv/Trigger` 发起，撞击确认
+只使用 MAVROS IMU；确认后自动向后回撤并锁定在 `IMPACT_HOLD`。EGO 指令
+不会重新抢占控制权，只有调用
+`ros2 service call /resume_navigation std_srvs/srv/Trigger` 才恢复导航。
+前进速度可在调用前用 `ros2 param set /imu_impact impact_speed <m/s>` 设置。
+
 **终端 A：启动 Gazebo 和 PX4（MAVROS 随算法启动）。**
 
 ```bash

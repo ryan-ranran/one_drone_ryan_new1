@@ -5,7 +5,7 @@ decisions:
   decision_1:
     mode: once # loop 循环巡航；once 全部航点完成后结束并保持末点
     frame_id: map # map 或 odom；同一个行为的所有航点共用此坐标系
-    waypoints:  # 留空时不自动巡航，起飞后等待手动打点
+    waypoints: [] # 留空时不自动巡航，起飞后等待手动打点
     # 示例：填入以下航点即可循环执行
     # waypoints:
      # - [-5.37, 4.73, 1.0]
