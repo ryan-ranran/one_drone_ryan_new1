@@ -63,6 +63,11 @@ class FlightBridge(Node):
                         visual_alignment_max_correction=3.,
                         visual_alignment_gain=.6,
                         visual_alignment_max_speed=.15,
+                        impact_command_topic='/imu_impact/command',
+                        impact_active_topic='/imu_impact/active',
+                        impact_state_topic='/imu_impact/state',
+                        impact_command_timeout=.5,
+                        impact_command_speed_limit=1.,
                         trajectory_max_sample_age=.5,
                         trajectory_max_future_stamp=.1,
                         trajectory_max_planned_speed=8.,
@@ -92,6 +97,11 @@ class FlightBridge(Node):
         visual_stable = float(self.p('visual_alignment_stable_time'))
         if not math.isfinite(visual_stable) or visual_stable < 0:
             raise ValueError('visual_alignment_stable_time must be nonnegative and finite')
+        if (not math.isfinite(float(self.p('impact_command_timeout'))) or
+                float(self.p('impact_command_timeout')) <= 0 or
+                not math.isfinite(float(self.p('impact_command_speed_limit'))) or
+                float(self.p('impact_command_speed_limit')) <= 0):
+            raise ValueError('impact command limits must be positive and finite')
 
         if not 0 < float(self.p('yaw_reset_threshold_deg')) <= 180:
             raise ValueError('yaw_reset_threshold_deg must be within (0, 180]')
@@ -152,15 +162,21 @@ class FlightBridge(Node):
         self.visual_alignment_at = -math.inf
         self.visual_alignment_started = None
         self.visual_aligned_since = None
+        self.impact_command = None 
+        self.impact_command_at = -math.inf  #定为负无穷大     
+        self.impact_active = False
+        self.impact_state = 'IDLE'
 
         self.prestream_count = 0
         self.planner_instance = None
         self.create_subscription(Header, '/ego/map_heartbeat', self.on_map_heartbeat, 1)
         self.reset_command_cutoff = -math.inf
         self.reset_sensor_stamp = -math.inf
+
         reset_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                                durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(Header, '/vio_reset_event', self.on_vio_reset, reset_qos)
+
         self.velocity_active = False
         self.command_clamped = False
         self.yaw_mode = 'YAW_HOLD'
@@ -172,13 +188,17 @@ class FlightBridge(Node):
         mavros = '/' + str(self.p('mavros_ns')).strip('/')
         # Control consumes the newest sample. Queuing several old samples on
         # a busy ARM host can reject every sample before reaching fresh data.
+
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+
         self.px4_adapter = MavrosAdapter(
             self, mavros, request_feedback=(self.p('bootstrap_takeoff') and
                                            self.p('localization_source') != 'microvio'))
         self.state_pub = self.create_publisher(String, 'flight_state', 10)
+#这是一个起到锁存器功能的qos配置（保证发送，保留最后一条）
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
+
         self.hold_reason_pub = self.create_publisher(String, 'flight_hold_reason', latched)
         self.safety_pub = self.create_publisher(String, 'flight_safety_status', latched)
         self.ready_pub = self.create_publisher(Bool, '/flight_navigation_ready', latched)
@@ -198,10 +218,18 @@ class FlightBridge(Node):
         self.create_subscription(Odometry, '/ego/odom', self.on_ego_odom, 1)
         self.create_subscription(PoseStamped, str(self.p('visual_alignment_topic')),
                                  self.on_visual_alignment, 1)
+        self.create_subscription(Bool, str(self.p('impact_active_topic')),
+                                 self.on_impact_active, latched)
+        self.create_subscription(String, str(self.p('impact_state_topic')),
+                                 self.on_impact_state, latched)
+        self.create_subscription(TwistStamped, str(self.p('impact_command_topic')),
+                                 self.on_impact_command, 1)
 
 #正是这两行让我们可以显式调用起飞与降落
         self.create_service(Trigger, 'takeoff', self.takeoff)
         self.create_service(Trigger, 'land', self.land)
+#撞击发生后恢复导航        
+        self.create_service(Trigger, 'resume_navigation', self.resume_navigation)
 
         self.create_timer(.05, self.tick)
         self.create_timer(1., self.publish_safety_status)
@@ -406,6 +434,7 @@ class FlightBridge(Node):
             self.clear_command('PLANNER_RESTARTED', cutoff=True)
 
     def clear_command(self, reason, cutoff=False):
+        """这个函数负责把cmd命令清空,cutoff意味着把当前时间之前的命令都拒绝,更加彻底，不打开就只是拒绝一次"""
         self.cmd = None
         self.cmd_at = -math.inf
         self.trajectory_controller.reset()
@@ -414,17 +443,71 @@ class FlightBridge(Node):
             self.reset_command_cutoff = self.now()
 
     def on_position_command(self, msg):
+        """这个函数负责接受并转发ego的各种控制指令(如向前向后)"""
+        #1.如果在撞击状态，直接拒绝ego任何命令
+        if self.state in ('IMPACT', 'IMPACT_HOLD'):
+            return
+        #2.太老的数据不要
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         if stamp <= self.reset_command_cutoff:
             return
+        #3.交给轨迹校验器做全面系统的检查（这个是在flight_bridge.py外面一个独立的文件当中的函数）    
         actual = self.ego_odom.pose.pose.position if self.ego_odom is not None else None
         valid, reason = self.trajectory_validator.validate(msg, self.now(), actual)
         if not valid:
             self.clear_command(reason)
             return
+        #4.一切就绪，发布这个命令    
         self.cmd = msg
         self.cmd_at = self.now()
         self.trajectory_status = 'OK'
+
+    def on_impact_active(self, msg):
+        active = bool(msg.data)
+        if active == self.impact_active:
+            return
+        if active:
+            if self.state not in ('HOLD', 'CRUISE'):
+                self.get_logger().warn(
+                    f'Impact activation rejected while state={self.state}',
+                    throttle_duration_sec=2.) #这个是说每2s最多打印一次，减少刷屏
+                return
+            self.impact_active = True
+            self.state = 'IMPACT'
+            self.impact_command = None
+            self.impact_command_at = -math.inf
+            self.clear_command('IMU_IMPACT_ACTIVE', cutoff=True)
+            p = self.position
+            self.hold_target = ((p.x, p.y, p.z)
+                                if self.pose_valid() else None)
+            return
+        self.impact_active = False
+        if self.state == 'IMPACT':
+            reason = self.impact_state or 'IMPACT_COMPLETE'
+            self.hold_position(reason, state='IMPACT_HOLD')
+
+    def on_impact_state(self, msg):
+        self.impact_state = str(msg.data)
+
+    def on_impact_command(self, msg):
+        """转发撞击速度命令"""
+        if msg.header.frame_id != 'base_link':
+            self.get_logger().warn(
+                f'Impact command frame {msg.header.frame_id!r} is not base_link',
+                throttle_duration_sec=2.)
+            return
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        v = msg.twist.linear
+        velocity = (float(v.x), float(v.y), float(v.z))
+        if (not -.05 <= self.now() - stamp <=
+                float(self.p('impact_command_timeout')) or
+                not all(math.isfinite(value) for value in velocity) or
+                math.hypot(velocity[0], velocity[1]) >
+                float(self.p('impact_command_speed_limit')) or
+                abs(velocity[2]) > float(self.p('impact_command_speed_limit'))):
+            return
+        self.impact_command = velocity
+        self.impact_command_at = self.now()
 
     def on_ego_odom(self, msg):
         if msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9 <= self.reset_sensor_stamp:
@@ -508,7 +591,9 @@ class FlightBridge(Node):
             return response
 
 
-        response.success = self.state in ('TAKEOFF', 'CRUISE', 'HOLD', 'BOOTSTRAP_TAKEOFF',
+        response.success = self.state in ('TAKEOFF', 'CRUISE', 'HOLD',
+                                         'IMPACT', 'IMPACT_HOLD',
+                                         'BOOTSTRAP_TAKEOFF',
                                          'BOOTSTRAP_PRESTREAM', 'PRESTREAM', 'ARMING')
 #先定位准确再下
         if response.success and self.p('visual_landing_enabled'):
@@ -533,6 +618,29 @@ class FlightBridge(Node):
             self.navigation_ready = False
         else:
             response.message = 'Not airborne in this controller'
+        return response
+
+    def resume_navigation(self, _request, response):
+        """试图在撞击后恢复导航"""
+        if self.impact_active or self.state != 'IMPACT_HOLD':
+            response.success = False
+            response.message = (
+                'Impact is still active' if self.impact_active else
+                'Navigation resume is only valid after impact retreat')
+            return response
+        response.success = True
+        response.message = 'Navigation resumed; waiting for fresh EGO command'
+        self.impact_command = None
+        self.impact_command_at = -math.inf
+        self.hold_reason = ''
+        self.hold_reason_pub.publish(String(data=''))
+        self.clear_command('NAVIGATION_RESUMED', cutoff=True)
+        self.state = 'HOLD'
+        if self.pose_valid():
+            p = self.position
+            self.hold_target = (p.x, p.y, p.z)
+        else:
+            self.hold_target = None
         return response
 
     def send_position(self, target):
@@ -596,8 +704,8 @@ class FlightBridge(Node):
         self.trajectory_status = 'OK'
         return True
 
-    def hold_position(self, reason):
-        self.state = 'HOLD'
+    def hold_position(self, reason, state='HOLD'):
+        self.state = state
         if reason != self.hold_reason:
             self.hold_reason = reason
             self.hold_reason_pub.publish(String(data=reason))
@@ -686,6 +794,36 @@ class FlightBridge(Node):
             self.standby_setpoint()
             return
 
+#这是撞击中最核心的部分
+        if self.state == 'IMPACT':
+            if not active or not self.status.armed:
+                self.impact_active = False
+                self.state = 'IDLE'
+                self.standby_setpoint()
+                return
+            if (not self.impact_active or
+                    not 0 <= self.now() - self.impact_command_at <=
+                    float(self.p('impact_command_timeout')) or
+                    self.impact_command is None):
+                self.hold_position(
+                    'WAITING_FOR_IMU_IMPACT_COMMAND', state='IMPACT')
+                return
+            self.velocity_active = True
+            self.yaw_mode = 'IMU_IMPACT'
+            self.command_clamped = False
+            self.px4_adapter.velocity_body(
+                self.impact_command, 0., self.position.heading,
+                **({'yaw_ned': self.initial_heading}
+                   if not self.p('yaw_control') and
+                   self.initial_heading is not None else {}))
+            self.trajectory_status = 'IMU_IMPACT'
+            return
+
+        if self.state == 'IMPACT_HOLD':
+            self.hold_position(
+                self.impact_state or 'WAITING_FOR_NAVIGATION_RESUME',
+                state='IMPACT_HOLD')
+            return
 #这是视觉对齐中最核心的部分，当收到降落命令并处于视觉对齐模式后开始对齐
         if self.state == 'ALIGNING':
 

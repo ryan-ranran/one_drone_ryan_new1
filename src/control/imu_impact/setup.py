@@ -15,7 +15,7 @@ setup(
     zip_safe=True,
     maintainer='one_drone',
     maintainer_email='team@example.com',
-    description='IMU-confirmed forward impact and bounded retreat controller',
+    description='IMU-assisted forward impact with mandatory timed retreat',
     license='MIT',
     entry_points={
         'console_scripts': [

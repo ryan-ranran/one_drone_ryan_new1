@@ -13,7 +13,7 @@
 | `trajectory_controller` | 速度前馈、位置误差反馈、速度限幅与到点死区 |
 | `yaw_manager` | 根据轨迹前瞻方向和前视 FOV 生成独立航向策略 |
 | `bootstrap_takeoff` | 无水平 odom 起飞阶段的高度/垂直速度闭环 |
-| `imu_impact` | 纯 IMU 冲击确认、受限前进和回撤；结束后锁定控制权 |
+| `imu_impact` | IMU 辅助撞击、固定时长前进和固定时长回撤；结束后锁定控制权 |
 | `flight_bridge` | 起飞、导航、悬停、降落和 OFFBOARD 退出处理 |
 | `mavros_adapter` | 内部 NED 与 MAVROS ENU 转换，发布设定值，异步请求模式和解锁 |
 
@@ -25,9 +25,9 @@ OFFBOARD 中，有新鲜且数值有效的 EGO 指令和里程计时跟踪轨迹
 
 ## IMU 撞击
 
-飞机处于 `HOLD` 或 `CRUISE` 时，可调用 `/imu_impact/start` 发起一次沿机头前进的撞击。服务只判断 IMU 的三轴线加速度相对滚动基线是否出现持续冲击；定位与视觉不参与撞击确认。IMU 数据过期、基线不足、冲击前进超时或撞击命令中断时会立即停止，不允许继续盲目前进。
+飞机处于 `HOLD` 或 `CRUISE` 时，可调用 `/imu_impact/start` 发起一次沿机头前进的撞击。IMU 用于提前确认冲击，但不是回撤的必要条件：未检测到撞击时，前进达到 `approach_timeout` 后也必须立即回撤。视觉与定位不参与判定。
 
-冲击确认后，飞机按机身坐标向后回撤，回撤距离和超时均受配置限制。整个过程和完成后的锁定阶段不会再接收 `/ego/position_cmd`，`flight_bridge` 分别保持 `IMPACT` 和 `IMPACT_HOLD`。只能在回撤结束后调用 `/resume_navigation` 才恢复 EGO 控制。
+确认冲击或前进超时后，飞机按机身坐标向后以固定速度回撤 `retreat_timeout` 秒；回撤不读取 odom，也不根据距离停止。整个过程和完成后的锁定阶段不会再接收 `/ego/position_cmd`，`flight_bridge` 分别保持 `IMPACT` 和 `IMPACT_HOLD`。只能在回撤结束后调用 `/resume_navigation` 才恢复 EGO 控制。
 
 前进与回撤速度位于 [imu_impact/config/params.yaml](../src/control/imu_impact/config/params.yaml)；可在启动前修改，或在调用服务前使用 `ros2 param set /imu_impact impact_speed <m/s>` 调整前进速度。flight bridge 还会独立限制撞击命令的最大速度。
 

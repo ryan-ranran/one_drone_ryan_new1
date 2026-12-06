@@ -2,12 +2,11 @@
 <package format="3">
   <name>imu_impact</name>
   <version>0.1.0</version>
-  <description>IMU-confirmed forward impact and bounded retreat controller.</description>
+  <description>IMU-assisted forward impact with mandatory timed retreat.</description>
   <maintainer email="team@example.com">one_drone</maintainer>
   <license>MIT</license>
   <buildtool_depend>ament_python</buildtool_depend>
   <depend>geometry_msgs</depend>
-  <depend>nav_msgs</depend>
   <depend>rclpy</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>
