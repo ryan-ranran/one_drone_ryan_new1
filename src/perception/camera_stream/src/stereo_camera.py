@@ -1,4 +1,7 @@
-"""Publish the two images carried by a side-by-side UVC stereo camera."""
+"""Publish full frames from a side-by-side UVC stereo camera."""
+from array import array
+import time
+
 import cv2
 import rclpy
 from rclpy.node import Node
@@ -15,10 +18,7 @@ class StereoCamera(Node):
         self.declare_parameter('width', 2560)
         self.declare_parameter('height', 800)
         self.declare_parameter('fps', 60.0)
-        self.declare_parameter('left_topic', '/camera/ov9782/left/image_raw')
-        self.declare_parameter('right_topic', '/camera/ov9782/right/image_raw')
         self.declare_parameter('combined_topic', '/camera/ov9782/combined/image_raw')
-        self.declare_parameter('publish_combined', False)
         self.declare_parameter('frame_id', 'ov9782_camera')
 
         device = self.get_parameter('device').value
@@ -26,18 +26,12 @@ class StereoCamera(Node):
         self.height = int(self.get_parameter('height').value)
         self.fps = float(self.get_parameter('fps').value)
         self.frame_id = self.get_parameter('frame_id').value
+        self.published_frames = 0
+        self.stats_started_at = time.perf_counter()
 
-        qos = QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT)
-        self.publishers_ = {
-            'left': self.create_publisher(
-                Image, self.get_parameter('left_topic').value, qos),
-            'right': self.create_publisher(
-                Image, self.get_parameter('right_topic').value, qos),
-        }
-        self.publish_combined = self.get_parameter('publish_combined').value
-        if self.publish_combined:
-            self.publishers_['combined'] = self.create_publisher(
-                Image, self.get_parameter('combined_topic').value, qos)
+        qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
+        self.publisher = self.create_publisher(
+            Image, self.get_parameter('combined_topic').value, qos)
 #打开摄像机       
         self.capture = cv2.VideoCapture(device, cv2.CAP_V4L2)
         if not self.capture.isOpened():
@@ -59,8 +53,7 @@ class StereoCamera(Node):
 
         self.get_logger().info(
             f'publishing {device} at {self.width}x{self.height}, '
-            f'{self.fps:g} fps as OV9782 left/right topics')
-        self.timer = self.create_timer(1.0 / self.fps, self.publish_frame)
+            f'{self.fps:g} fps as full OV9782 frames')
 
 #把画面转换为ros
     @staticmethod
@@ -72,13 +65,13 @@ class StereoCamera(Node):
         message.encoding = 'bgr8'
         message.is_bigendian = False
         message.step = message.width * 3
-        message.data = frame.tobytes()
+        message.data = array('B', frame.tobytes())
         return message
 
-#这个函数就是定时器调用的回调函数
     def publish_frame(self):
+        read_started_at = time.perf_counter()
         ok, combined = self.capture.read()
-    #先后检查是否有帧数，是三通道，可以被1切为二
+        read_finished_at = time.perf_counter()
         if not ok or combined is None:
             self.get_logger().warning('failed to read a camera frame', throttle_duration_sec=2.0)
             return
@@ -87,24 +80,21 @@ class StereoCamera(Node):
                 f'unexpected frame shape {combined.shape}; expected a BGR image',
                 throttle_duration_sec=2.0)
             return
-        if combined.shape[1] % 2:
-            self.get_logger().error(
-                f'combined frame width {combined.shape[1]} is not divisible by two',
-                throttle_duration_sec=2.0)
-            return
-        #把画面一切为二
-        midpoint = combined.shape[1] // 2
-        left = combined[:, :midpoint]
-        right = combined[:, midpoint:]
-        #统一时间戳，发布话题
         stamp = self.get_clock().now().to_msg()
-        self.publishers_['left'].publish(
-            self.image_message(left, stamp, self.frame_id + '_left'))
-        self.publishers_['right'].publish(
-            self.image_message(right, stamp, self.frame_id + '_right'))
-        if self.publish_combined:
-            self.publishers_['combined'].publish(
-                self.image_message(combined, stamp, self.frame_id))
+        message = self.image_message(combined, stamp, self.frame_id)
+        message_finished_at = time.perf_counter()
+        self.publisher.publish(message)
+        publish_finished_at = time.perf_counter()
+
+        self.published_frames += 1
+        if self.published_frames % 30 == 0:
+            elapsed = publish_finished_at - self.stats_started_at
+            self.get_logger().info(
+                f'camera timing: read={(read_finished_at - read_started_at) * 1000:.1f} ms, '
+                f'message={(message_finished_at - read_finished_at) * 1000:.1f} ms, '
+                f'publish={(publish_finished_at - message_finished_at) * 1000:.1f} ms, '
+                f'average={30 / elapsed:.1f} fps')
+            self.stats_started_at = publish_finished_at
 
     def destroy_node(self):
         self.capture.release()
@@ -115,7 +105,8 @@ def main(args=None):
     rclpy.init(args=args)
     node = StereoCamera()
     try:
-        rclpy.spin(node)
+        while rclpy.ok():
+            node.publish_frame()
     except KeyboardInterrupt:
         pass
     finally:
