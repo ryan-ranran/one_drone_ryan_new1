@@ -13,7 +13,7 @@ def generate_launch_description():
                 'usb-USB_Camera_USB_Camera_01.00.00-video-index0')),
         DeclareLaunchArgument('width', default_value='1280'),
         DeclareLaunchArgument('height', default_value='480'),
-        DeclareLaunchArgument('fps', default_value='120'),
+        DeclareLaunchArgument('fps', default_value='25'),
         DeclareLaunchArgument('publish_bgr8', default_value='false'),
         DeclareLaunchArgument('publish_mjpeg', default_value='false'),
         Node(

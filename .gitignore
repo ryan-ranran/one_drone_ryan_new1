@@ -10,3 +10,6 @@ flight_bags/
 *.ulg
 .env
 飞行日志/
+tests/camera_test/test/
+.gitignore
+
