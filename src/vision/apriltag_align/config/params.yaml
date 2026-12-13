@@ -1,7 +1,7 @@
 apriltag_align:
   ros__parameters:
-    image_topic: /uav1/d435i/down/image_raw             #***
-    camera_info_topic: /uav1/d435i/down/camera_info     #***
+    image_topic: /neo/image/raw             #***
+    camera_info_topic: /neo/camera_info     #***
     output_topic: /uav1/apriltag/landing_target         
     status_topic: /uav1/apriltag/alignment_status
     tag_id: 0

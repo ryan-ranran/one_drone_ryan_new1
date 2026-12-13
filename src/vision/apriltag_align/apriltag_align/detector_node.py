@@ -61,6 +61,7 @@ class AprilTagAlignNode(Node):
 
         self.bridge = CvBridge()
         self.camera_matrix = self.distortion = None
+        self.distortion_model = None
         self.camera_size = None
         self.camera_info_at = -math.inf
         self.consecutive = 0
@@ -85,11 +86,26 @@ class AprilTagAlignNode(Node):
     def on_camera_info(self, msg):
         matrix = np.asarray(msg.k, dtype=float).reshape(3, 3)
         distortion = np.asarray(msg.d, dtype=float).reshape(-1)
-        if (msg.width <= 0 or msg.height <= 0 or not np.isfinite(matrix).all() or
+        valid_model = msg.distortion_model in (
+            'plumb_bob', 'rational_polynomial', 'double_sphere'
+        )
+        valid_intrinsics = (
+            matrix[0, 0] > 0.0
+            and matrix[1, 1] > 0.0
+            and np.isfinite(matrix).all()
+        )
+        valid_distortion = (
+            distortion.size == 2
+            if msg.distortion_model == 'double_sphere'
+            else distortion.size in (4, 5, 8)
+        )
+        if (msg.width <= 0 or msg.height <= 0 or not valid_model or
+                not valid_intrinsics or not valid_distortion or
                 not np.isfinite(distortion).all()):
             return
         self.camera_matrix = matrix
         self.distortion = distortion
+        self.distortion_model = msg.distortion_model
         self.camera_size = (msg.width, msg.height)
         self.camera_info_at = self.now()
 
@@ -143,7 +159,12 @@ class AprilTagAlignNode(Node):
             return
         try:
             point_camera, error = solve_tag_pose(
-                refined, self.camera_matrix, self.distortion, self.tag_size)
+                refined,
+                self.camera_matrix,
+                self.distortion,
+                self.tag_size,
+                self.distortion_model,
+            )
             point_base = camera_point_to_base(point_camera, self.translation, self.rotation)
         except (ValueError, cv2.error) as exc:
             self.consecutive = 0
