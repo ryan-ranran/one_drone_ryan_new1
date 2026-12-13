@@ -20,15 +20,19 @@ ros2 launch robobaton_neo_image image.launch.py
 ```text
 /neo/image/raw             sensor_msgs/msg/Image，544×640 mono8
 /neo/image/compressed      sensor_msgs/msg/CompressedImage
+/neo/camera_info           sensor_msgs/msg/CameraInfo，与图像时间戳一致
 /neo/image/source_header   std_msgs/msg/String
 ```
 
-项目算法使用 `/neo/image/raw`。
+项目算法使用 `/neo/image/raw`。CameraInfo 使用 Neo 标定的
+`double_sphere` 模型，`d=[xi, alpha]`，未提供校正投影矩阵；普通
+`plumb_bob` 或 `equidistant` 算法不能直接使用。
 
 ## 检查
 
 ```bash
 ros2 topic hz /neo/image/raw
+ros2 topic echo /neo/camera_info --once
 ros2 topic echo /neo/image/source_header --once
 ```
 
