@@ -17,15 +17,15 @@ hardware:
   bootstrap_hover_thrust: 0.5 # 真机归一化悬停推力：上桨前按本机实测/PX4 参数核对，当前为待核实初值
   bootstrap_max_thrust: 0.7 # 真机姿态起飞推力上限，须高于本机悬停推力
   localization_source: microvio # microvio 订阅 MAVROS 转发的定位；openvins 使用双目和 IMU
-  perception_enabled: false # false 关闭相机处理，EGO/打点/决策照常；true 但没有深度帧时仍可按未知区域规划
-  depth_source: hardware # hardware 使用 D435i 深度；software 使用项目软件双目
-  calibration_dir: /workspace/one_drone/deploy/calibration/d430i_retry2 # 已导入的真机标定目录，支持 ~
+  perception_enabled: true # false 关闭相机处理，EGO/打点/决策照常；true 但没有深度帧时仍可按未知区域规划
+  depth_source: software # hardware 使用 D435i 深度；software 使用项目软件双目
+  calibration_dir: /workspace/one_drone/deploy/calibration/ov9782_retry3 # 已导入的真机标定目录，支持 ~
   target_system: 1 # 实际飞控 MAV_SYS_ID，接入前核对
   mavros_ns: /mavros # MAVROS 状态、设定值与服务的 ROS 名称空间
   fcu_url: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600 # MAVROS 独占的飞控串口及波特率
   gcs_url: '' # 可选转发给地面站的 MAVLink UDP 地址；留空关闭
-  cam0_topic: /camera/camera/infra1/image_rect_raw # 左红外，必须对应标定 cam0
-  cam1_topic: /camera/camera/infra2/image_rect_raw # 右红外，必须对应标定 cam1
+  cam0_topic: /camera/ov9782/left/image_raw # 左红外，必须对应标定 cam0
+  cam1_topic: /camera/ov9782/right/image_raw # 右红外，必须对应标定 cam1
   imu_topic: /camera/camera/imu # 仅 OpenVINS 定位需要；microvio+软件双目深度不使用该 IMU
   depth_topic: /camera/camera/depth/image_rect_raw # 未对齐到 RGB 的硬件深度
   depth_info_topic: /camera/camera/depth/camera_info # 与深度匹配的 CameraInfo
