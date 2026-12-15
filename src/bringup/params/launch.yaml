@@ -9,7 +9,7 @@ startup:
   flight_control: true # true 启动飞控控制与起降服务；无桨定位检查设为 false
   map_file: '' # 留空读取 global_config.yaml 的 map；也可填地图 YAML 文件名或绝对路径
   depth_scale: 0.001 # 16UC1 深度单位转换到 m 的比例；32FC1 深度已是 m
-  visual_landing_enabled: false # true 时 /land 先使用下视 AprilTag 对准，再交给 PX4 AUTO.LAND
+  visual_landing_enabled: true # true 时 /land 先使用下视 AprilTag 对准，再交给 PX4 AUTO.LAND
   
 hardware:
   bootstrap_takeoff: false # 下视 MicoVIO：无水平 odom 时姿态/高度反馈起飞，空中初始化后接管导航
@@ -22,7 +22,7 @@ hardware:
   calibration_dir: /workspace/one_drone/deploy/calibration/ov9782_retry3 # 已导入的真机标定目录，支持 ~
   target_system: 1 # 实际飞控 MAV_SYS_ID，接入前核对
   mavros_ns: /mavros # MAVROS 状态、设定值与服务的 ROS 名称空间
-  fcu_url: /dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600 # MAVROS 独占的飞控串口及波特率
+  fcu_url: /dev/ttyAS3:115200 # MAVROS 独占的飞控串口及波特率:/dev/serial/by-id/usb-MicoAir_MicoAir743v2_0-if00:921600
   gcs_url: '' # 可选转发给地面站的 MAVLink UDP 地址；留空关闭
   cam0_topic: /camera/ov9782/left/image_raw # 左红外，必须对应标定 cam0
   cam1_topic: /camera/ov9782/right/image_raw # 右红外，必须对应标定 cam1

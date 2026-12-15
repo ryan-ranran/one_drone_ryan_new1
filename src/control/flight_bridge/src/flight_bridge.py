@@ -886,7 +886,7 @@ class FlightBridge(Node):
                 self.visual_alignment_started = self.visual_aligned_since = None
                 self.trajectory_status = 'VISUAL_ALIGNMENT_COMPLETE'
 
-#一下是原本的内容
+#以下是原本的内容
         elif self.state == 'LANDING':
             if self.status is not None and self.status.mode == 'AUTO.LAND':
                 self.landing_mode_seen = True

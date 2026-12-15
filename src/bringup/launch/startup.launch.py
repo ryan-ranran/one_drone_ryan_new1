@@ -339,7 +339,7 @@ def setup(context):
                 parameters=[common, {'autostart': True,
                                      'node_names': ['map_server']}]),
         ])
-    visual_enabled = sim and arg('visual_landing_enabled').lower() == 'true'
+    visual_enabled = arg('visual_landing_enabled').lower() == 'true'
     apriltag_align = Node(
         package='apriltag_align', executable='apriltag_align',
         name='apriltag_align', output='screen',
