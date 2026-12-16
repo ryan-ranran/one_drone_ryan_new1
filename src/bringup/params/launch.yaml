@@ -9,7 +9,7 @@ startup:
   flight_control: true # true 启动飞控控制与起降服务；无桨定位检查设为 false
   map_file: '' # 留空读取 global_config.yaml 的 map；也可填地图 YAML 文件名或绝对路径
   depth_scale: 0.001 # 16UC1 深度单位转换到 m 的比例；32FC1 深度已是 m
-  visual_landing_enabled: false # true 时 /land 先使用下视 AprilTag 对准，再交给 PX4 AUTO.LAND
+  visual_landing_enabled: true # true 时 /land 先使用下视 AprilTag 对准，再交给 PX4 AUTO.LAND
   
 hardware:
 # 视觉对齐相机参数
@@ -24,6 +24,13 @@ hardware:
   front_cam_translation: [0.17, -0.015, -0.06] #x = +0.17  前方 17 cm，y = -0.015 右侧 1.5 cm，z = -0.06  下方 6 cm
   front_cam_rotation: [0.0, 0.0, 1.0, -1.0, 0.0, 0.0, 0.0, -1.0, 0.0] #下相机向下
   front_tag_size: 0.1
+#相机驱动相关参数
+  ov9782_device: /dev/v4l/by-id/usb-USB_Camera_USB_Camera_01.00.00-video-index0
+  ov9782_width: 1280
+  ov9782_height: 480
+  ov9782_fps: 25
+  neo_origin: http://192.168.11.1
+  neo_image_frame: neo_camera_optical
 
   bootstrap_takeoff: false # 下视 MicoVIO：无水平 odom 时姿态/高度反馈起飞，空中初始化后接管导航
   bootstrap_height_source: range # 气压计不可靠，目前用微空的向下测距（离地阶段用飞控自身气压高度，不等待微空模组的 VIO/ToF；空中定位有效后接管悬停
@@ -56,6 +63,12 @@ simulation:
   front_cam_translation: [0.17, -0.015, -0.06] 
   front_cam_rotation: [0.0, 0.0, 1.0, -1.0, 0.0, 0.0, 0.0, -1.0, 0.0]
   front_tag_size: 0.5
+  ov9782_device: ''
+  ov9782_width: 1280
+  ov9782_height: 480
+  ov9782_fps: 25
+  neo_origin: http://192.168.11.1
+  neo_image_frame: neo_camera_optical
 
   bootstrap_takeoff: false # OpenVINS 通常在地面已初始化；true 可在仿真验证姿态起飞与导航接管
   bootstrap_height_source: local # 仿真使用 PX4 本地垂直高度反馈

@@ -64,7 +64,9 @@ def configure_arguments(context, values):
              'landing_cam_topic', 'landing_cam_info_topic',
              'landing_cam_translation', 'landing_cam_rotation', 'landing_tag_size',
              'front_cam_topic', 'front_cam_info_topic',
-             'front_cam_translation', 'front_cam_rotation', 'front_tag_size')
+             'front_cam_translation', 'front_cam_rotation', 'front_tag_size',
+             'ov9782_device', 'ov9782_width', 'ov9782_height', 'ov9782_fps',
+             'neo_origin', 'neo_image_frame')
     return [
         *[DeclareLaunchArgument(name, default_value=launch_value(defaults[name]))
           for name in names],
@@ -81,7 +83,7 @@ def setup(context):
         raise ValueError('localization_source must be openvins or microvio')
     if sim and source != 'openvins':
         raise ValueError('simulation uses OpenVINS; microvio reads the real PX4 USB')
-    needs_calibration = source == 'openvins' or perception
+    needs_calibration = not sim or source == 'openvins' or perception
     mode = arg('depth_source')
     if perception and mode not in ('software', 'hardware'):
         raise ValueError('depth_source must be software or hardware')
@@ -203,6 +205,32 @@ def setup(context):
         remappings=[('/uav1/vio_cam0/image', '/uav1/cam0/image_raw'),
                     ('/uav1/vio_cam1/image', '/uav1/cam1/image_raw'),
                     ('/uav1/d435i/imu', '/uav1/imu0')])
+    ov9782 = None
+    if not sim:
+        if int(arg('ov9782_width')) <= 0 or int(arg('ov9782_height')) <= 0:
+            raise ValueError('OV9782 width and height must be positive')
+        if int(arg('ov9782_fps')) <= 0:
+            raise ValueError('OV9782 fps must be positive')
+        ov9782 = Node(
+            package='camera_test', executable='v4l2_stereo',
+            name='v4l2_stereo', output='screen',
+            parameters=[common, {
+                'device': arg('ov9782_device'),
+                'width': int(arg('ov9782_width')),
+                'height': int(arg('ov9782_height')),
+                'fps': int(arg('ov9782_fps')),
+                'left_intrinsics': cameras['cam0']['intrinsics'],
+                'left_distortion': cameras['cam0']['distortion_coeffs'],
+                'right_intrinsics': cameras['cam1']['intrinsics'],
+                'right_distortion': cameras['cam1']['distortion_coeffs']}])
+    neo_image = None
+    if not sim:
+        neo_image = Node(
+            package='robobaton_neo_image', executable='neo_image',
+            name='neo_image', output='screen',
+            parameters=[common, {
+                'origin': arg('neo_origin'),
+                'image_frame': arg('neo_image_frame')}])
     sensor_relay = Node(
         package='camera_stream', executable='sensor_relay',
         namespace='uav1', name='sensor_relay', output='screen',
@@ -445,6 +473,8 @@ def setup(context):
         startup_mode,
         mavros,                      # single MAVLink serial/UDP owner
         gazebo_sensors,              # sim: Gazebo camera, IMU, clock bridge
+        ov9782,                      # hardware: OV9782 left/right images + CameraInfo
+        neo_image,                   # hardware: downward Neo image + CameraInfo
         sensor_relay,                # hardware: measured camera/IMU topics
         openvins,                    # selected OpenVINS estimator
         vio_bridge,                  # OpenVINS -> PX4 and odom TF

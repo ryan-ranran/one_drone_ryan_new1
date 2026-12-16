@@ -14,6 +14,8 @@
   <exec_depend>mavros</exec_depend>
   <exec_depend>mavros_extras</exec_depend>
   <exec_depend>camera_stream</exec_depend>
+  <exec_depend>camera_test</exec_depend>
+  <exec_depend>robobaton_neo_image</exec_depend>
   <exec_depend>stereo_depth</exec_depend>
   <exec_depend>depth_filter</exec_depend>
   <exec_depend>obstacle_cloud</exec_depend>
