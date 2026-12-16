@@ -21,7 +21,9 @@ from flight_bridge.trajectory_controller import TrajectoryController
 from flight_bridge.trajectory_validator import TrajectoryValidator
 from flight_bridge.yaw_manager import YawDecision, YawManager, world_to_body
 from flight_bridge.bootstrap_takeoff import BootstrapHeightController
-from flight_bridge.visual_alignment import alignment_ready, alignment_velocity
+from flight_bridge.visual_alignment import (
+    alignment_ready, alignment_velocity, front_alignment_ready,
+    front_alignment_velocity)
 
 
 class FlightBridge(Node):
@@ -63,11 +65,21 @@ class FlightBridge(Node):
                         visual_alignment_max_correction=3.,
                         visual_alignment_gain=.6,
                         visual_alignment_max_speed=.15,
-                        impact_command_topic='/imu_impact/command',
-                        impact_active_topic='/imu_impact/active',
-                        impact_state_topic='/imu_impact/state',
+                        front_visual_alignment_enabled=True,
+                        front_visual_alignment_topic='/uav1/apriltag/front_target',
+                        front_visual_alignment_distance=1.5,
+                        front_visual_alignment_timeout=420.,
+                        front_visual_alignment_target_timeout=.5,
+                        front_visual_alignment_stable_time=1.,
+                        front_visual_alignment_position_tolerance=.08,
+                        front_visual_alignment_speed_tolerance=.05,
+                        front_visual_alignment_gain_x=.5,
+                        front_visual_alignment_gain_y=.8,
+                        front_visual_alignment_gain_z=.8,
+                        front_visual_alignment_max_speed=.15,
+                        impact_command_topic='/visual_impact/command',
+                        impact_active_topic='/visual_impact/active',
                         impact_command_timeout=.5,
-                        impact_command_speed_limit=1.,
                         trajectory_max_sample_age=.5,
                         trajectory_max_future_stamp=.1,
                         trajectory_max_planned_speed=8.,
@@ -97,11 +109,24 @@ class FlightBridge(Node):
         visual_stable = float(self.p('visual_alignment_stable_time'))
         if not math.isfinite(visual_stable) or visual_stable < 0:
             raise ValueError('visual_alignment_stable_time must be nonnegative and finite')
+        front_values = (
+            self.p('front_visual_alignment_distance'),
+            self.p('front_visual_alignment_timeout'),
+            self.p('front_visual_alignment_target_timeout'),
+            self.p('front_visual_alignment_position_tolerance'),
+            self.p('front_visual_alignment_speed_tolerance'),
+            self.p('front_visual_alignment_gain_x'),
+            self.p('front_visual_alignment_gain_y'),
+            self.p('front_visual_alignment_gain_z'),
+            self.p('front_visual_alignment_max_speed'))
+        if not all(math.isfinite(float(value)) and float(value) > 0 for value in front_values):
+            raise ValueError('front visual alignment parameters must be positive and finite')
+        front_stable = float(self.p('front_visual_alignment_stable_time'))
+        if not math.isfinite(front_stable) or front_stable < 0:
+            raise ValueError('front_visual_alignment_stable_time must be nonnegative and finite')
         if (not math.isfinite(float(self.p('impact_command_timeout'))) or
-                float(self.p('impact_command_timeout')) <= 0 or
-                not math.isfinite(float(self.p('impact_command_speed_limit'))) or
-                float(self.p('impact_command_speed_limit')) <= 0):
-            raise ValueError('impact command limits must be positive and finite')
+                float(self.p('impact_command_timeout')) <= 0):
+            raise ValueError('impact_command_timeout must be positive and finite')
 
         if not 0 < float(self.p('yaw_reset_threshold_deg')) <= 180:
             raise ValueError('yaw_reset_threshold_deg must be within (0, 180]')
@@ -162,21 +187,22 @@ class FlightBridge(Node):
         self.visual_alignment_at = -math.inf
         self.visual_alignment_started = None
         self.visual_aligned_since = None
-        self.impact_command = None 
-        self.impact_command_at = -math.inf  #定为负无穷大     
+        self.front_visual_alignment_target = None
+        self.front_visual_alignment_at = -math.inf
+        self.front_visual_alignment_started = None
+        self.front_visual_aligned_since = None
+        self.impact_command = None
+        self.impact_command_at = -math.inf
         self.impact_active = False
-        self.impact_state = 'IDLE'
 
         self.prestream_count = 0
         self.planner_instance = None
         self.create_subscription(Header, '/ego/map_heartbeat', self.on_map_heartbeat, 1)
         self.reset_command_cutoff = -math.inf
         self.reset_sensor_stamp = -math.inf
-
         reset_qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                                durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(Header, '/vio_reset_event', self.on_vio_reset, reset_qos)
-
         self.velocity_active = False
         self.command_clamped = False
         self.yaw_mode = 'YAW_HOLD'
@@ -188,17 +214,13 @@ class FlightBridge(Node):
         mavros = '/' + str(self.p('mavros_ns')).strip('/')
         # Control consumes the newest sample. Queuing several old samples on
         # a busy ARM host can reject every sample before reaching fresh data.
-
         qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
-
         self.px4_adapter = MavrosAdapter(
             self, mavros, request_feedback=(self.p('bootstrap_takeoff') and
                                            self.p('localization_source') != 'microvio'))
         self.state_pub = self.create_publisher(String, 'flight_state', 10)
-#这是一个起到锁存器功能的qos配置（保证发送，保留最后一条）
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
-
         self.hold_reason_pub = self.create_publisher(String, 'flight_hold_reason', latched)
         self.safety_pub = self.create_publisher(String, 'flight_safety_status', latched)
         self.ready_pub = self.create_publisher(Bool, '/flight_navigation_ready', latched)
@@ -218,26 +240,31 @@ class FlightBridge(Node):
         self.create_subscription(Odometry, '/ego/odom', self.on_ego_odom, 1)
         self.create_subscription(PoseStamped, str(self.p('visual_alignment_topic')),
                                  self.on_visual_alignment, 1)
-        self.create_subscription(Bool, str(self.p('impact_active_topic')),
-                                 self.on_impact_active, latched)
-        self.create_subscription(String, str(self.p('impact_state_topic')),
-                                 self.on_impact_state, latched)
-        self.create_subscription(TwistStamped, str(self.p('impact_command_topic')),
-                                 self.on_impact_command, 1)
+        self.create_subscription(
+            PoseStamped, str(self.p('front_visual_alignment_topic')),
+            self.on_front_visual_alignment, 1)
+        self.create_subscription(
+            Bool, str(self.p('impact_active_topic')),
+            self.on_impact_active, latched)
+        self.create_subscription(
+            TwistStamped, str(self.p('impact_command_topic')),
+            self.on_impact_command, 1)
 
 #正是这两行让我们可以显式调用起飞与降落
         self.create_service(Trigger, 'takeoff', self.takeoff)
         self.create_service(Trigger, 'land', self.land)
-#撞击发生后恢复导航        
+        self.create_service(Trigger, 'front_align', self.front_align)
         self.create_service(Trigger, 'resume_navigation', self.resume_navigation)
 
         self.create_timer(.05, self.tick)
         self.create_timer(1., self.publish_safety_status)
 
+#下面几行罗列了一些基础的状态判断函数
     def now(self):
         return self.get_clock().now().nanoseconds * 1e-9
 
     def pose_valid(self):
+        """判断这个点是否正常并且新鲜"""
         p = self.position
         return (p is not None and
                 all(math.isfinite(v) for v in (p.x, p.y, p.z, p.heading)) and
@@ -416,7 +443,7 @@ class FlightBridge(Node):
     def on_status(self, msg):
         self.status = msg
         self.status_at = self.now()
-#这里是让vio重新设定
+
     def on_vio_reset(self, msg):
         self.bootstrap_ready_since = None
         self.reset_sensor_stamp = msg.stamp.sec + msg.stamp.nanosec * 1e-9
@@ -434,7 +461,6 @@ class FlightBridge(Node):
             self.clear_command('PLANNER_RESTARTED', cutoff=True)
 
     def clear_command(self, reason, cutoff=False):
-        """这个函数负责把cmd命令清空,cutoff意味着把当前时间之前的命令都拒绝,更加彻底，不打开就只是拒绝一次"""
         self.cmd = None
         self.cmd_at = -math.inf
         self.trajectory_controller.reset()
@@ -443,54 +469,44 @@ class FlightBridge(Node):
             self.reset_command_cutoff = self.now()
 
     def on_position_command(self, msg):
-        """这个函数负责接受并转发ego的各种控制指令(如向前向后)"""
-        #1.如果在撞击状态，直接拒绝ego任何命令
-        if self.state in ('IMPACT', 'IMPACT_HOLD'):
+        if self.state in ('FRONT_ALIGNING', 'FRONT_VISUAL_HOLD',
+                          'FRONT_ALIGNED_HOLD', 'IMPACT'):
             return
-        #2.太老的数据不要
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         if stamp <= self.reset_command_cutoff:
             return
-        #3.交给轨迹校验器做全面系统的检查（这个是在flight_bridge.py外面一个独立的文件当中的函数）    
         actual = self.ego_odom.pose.pose.position if self.ego_odom is not None else None
         valid, reason = self.trajectory_validator.validate(msg, self.now(), actual)
         if not valid:
             self.clear_command(reason)
             return
-        #4.一切就绪，发布这个命令    
         self.cmd = msg
         self.cmd_at = self.now()
         self.trajectory_status = 'OK'
 
     def on_impact_active(self, msg):
         active = bool(msg.data)
-        if active == self.impact_active:
+        if active and self.impact_active:
             return
         if active:
-            if self.state not in ('HOLD', 'CRUISE'):
+            if self.state != 'FRONT_ALIGNED_HOLD':
                 self.get_logger().warn(
-                    f'Impact activation rejected while state={self.state}',
-                    throttle_duration_sec=2.) #这个是说每2s最多打印一次，减少刷屏
+                    'Impact activation rejected outside FRONT_ALIGNED_HOLD',
+                    throttle_duration_sec=2.)
                 return
             self.impact_active = True
             self.state = 'IMPACT'
-            self.impact_command = None
-            self.impact_command_at = -math.inf
-            self.clear_command('IMU_IMPACT_ACTIVE', cutoff=True)
-            p = self.position
-            self.hold_target = ((p.x, p.y, p.z)
+            self.clear_command('VISUAL_IMPACT', cutoff=True)
+            self.hold_target = ((self.position.x, self.position.y, self.position.z)
                                 if self.pose_valid() else None)
             return
-        self.impact_active = False
-        if self.state == 'IMPACT':
-            reason = self.impact_state or 'IMPACT_COMPLETE'
-            self.hold_position(reason, state='IMPACT_HOLD')
-
-    def on_impact_state(self, msg):
-        self.impact_state = str(msg.data)
+        if self.impact_active:
+            self.impact_active = False
+            if self.state == 'IMPACT':
+                self.hold_position('VISUAL_IMPACT_COMPLETE',
+                                   state='FRONT_ALIGNED_HOLD')
 
     def on_impact_command(self, msg):
-        """转发撞击速度命令"""
         if msg.header.frame_id != 'base_link':
             self.get_logger().warn(
                 f'Impact command frame {msg.header.frame_id!r} is not base_link',
@@ -498,15 +514,11 @@ class FlightBridge(Node):
             return
         stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         v = msg.twist.linear
-        velocity = (float(v.x), float(v.y), float(v.z))
-        if (not -.05 <= self.now() - stamp <=
+        if (not -0.05 <= self.now() - stamp <=
                 float(self.p('impact_command_timeout')) or
-                not all(math.isfinite(value) for value in velocity) or
-                math.hypot(velocity[0], velocity[1]) >
-                float(self.p('impact_command_speed_limit')) or
-                abs(velocity[2]) > float(self.p('impact_command_speed_limit'))):
+                not all(math.isfinite(value) for value in (v.x, v.y, v.z))):
             return
-        self.impact_command = velocity
+        self.impact_command = (float(v.x), float(v.y), float(v.z))
         self.impact_command_at = self.now()
 
     def on_ego_odom(self, msg):
@@ -538,7 +550,67 @@ class FlightBridge(Node):
             return math.inf
         velocity = self.ego_odom.twist.twist.linear
         return math.hypot(velocity.x, velocity.y) #用勾股定理算水平速度
-#所谓pending指的是正在起飞中
+
+#isfinite是math库中用来判断一个数是不是有限实数的函数
+    def front_visual_alignment_speed(self):
+        if self.ego_odom is None or not 0 <= self.now() - self.ego_odom_at <= float(self.p('pose_timeout')):
+            return math.inf
+        velocity = self.ego_odom.twist.twist.linear
+        return math.sqrt(velocity.x*velocity.x + velocity.y*velocity.y + velocity.z*velocity.z)
+
+    def on_front_visual_alignment(self, msg):
+        """放收到的消息"""
+        if msg.header.frame_id != 'base_link':
+            self.get_logger().warn(
+                f'Front visual target frame {msg.header.frame_id!r} is not base_link',
+                throttle_duration_sec=2.)
+            return
+        stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        p = msg.pose.position
+        if (not -0.05 <= self.now() - stamp <=
+                float(self.p('front_visual_alignment_target_timeout')) or
+                not all(math.isfinite(value) for value in (p.x, p.y, p.z))):
+            return
+        self.front_visual_alignment_target = msg
+        self.front_visual_alignment_at = self.now()
+
+    def front_align(self, _request, response):
+        if not self.p('front_visual_alignment_enabled'):
+            response.success, response.message = False, 'Front visual alignment is disabled'
+            return response
+        if (self.state not in ('TAKEOFF', 'CRUISE', 'HOLD') or
+                not self.offboard_active() or self.status is None or
+                not self.status.armed or not self.pose_valid()):
+            response.success = False
+            response.message = 'Front alignment requires an airborne OFFBOARD position hold'
+            return response
+        self.state = 'FRONT_ALIGNING'
+        self.front_visual_alignment_started = self.now()
+        self.front_visual_aligned_since = None
+        self.clear_command('FRONT_VISUAL_ALIGNMENT', cutoff=True)
+        self.hold_target = (self.position.x, self.position.y, self.position.z)
+        self.navigation_ready = False
+        self.takeoff_pending = False
+        response.success = True
+        response.message = 'Front AprilTag alignment started'
+        return response
+
+    def resume_navigation(self, _request, response):
+        """恢复导航模式"""
+        if self.state not in ('FRONT_VISUAL_HOLD', 'FRONT_ALIGNED_HOLD'):
+            response.success = False
+            response.message = 'Front visual alignment is not holding'
+            return response
+        if not self.offboard_active() or self.status is None or not self.status.armed or not self.pose_valid():
+            response.success = False
+            response.message = 'Navigation resume requires active OFFBOARD position control'
+            return response
+        self.clear_command('NAVIGATION_RESUMED', cutoff=True)
+        self.hold_position('NAVIGATION_RESUMED')
+        response.success = True
+        response.message = 'Ego navigation may resume'
+        return response
+
     def takeoff(self, _request, response):
         missing = []
         if self.state != 'IDLE':
@@ -591,10 +663,11 @@ class FlightBridge(Node):
             return response
 
 
-        response.success = self.state in ('TAKEOFF', 'CRUISE', 'HOLD',
-                                         'IMPACT', 'IMPACT_HOLD',
-                                         'BOOTSTRAP_TAKEOFF',
-                                         'BOOTSTRAP_PRESTREAM', 'PRESTREAM', 'ARMING')
+        response.success = self.state in ('TAKEOFF', 'CRUISE', 'HOLD', 'FRONT_ALIGNING',
+                                          'FRONT_VISUAL_HOLD', 'FRONT_ALIGNED_HOLD',
+                                          'IMPACT',
+                                          'BOOTSTRAP_TAKEOFF', 'BOOTSTRAP_PRESTREAM',
+                                          'PRESTREAM', 'ARMING')
 #先定位准确再下
         if response.success and self.p('visual_landing_enabled'):
             response.message = 'Visual landing alignment started'
@@ -618,29 +691,6 @@ class FlightBridge(Node):
             self.navigation_ready = False
         else:
             response.message = 'Not airborne in this controller'
-        return response
-
-    def resume_navigation(self, _request, response):
-        """试图在撞击后恢复导航"""
-        if self.impact_active or self.state != 'IMPACT_HOLD':
-            response.success = False
-            response.message = (
-                'Impact is still active' if self.impact_active else
-                'Navigation resume is only valid after impact retreat')
-            return response
-        response.success = True
-        response.message = 'Navigation resumed; waiting for fresh EGO command'
-        self.impact_command = None
-        self.impact_command_at = -math.inf
-        self.hold_reason = ''
-        self.hold_reason_pub.publish(String(data=''))
-        self.clear_command('NAVIGATION_RESUMED', cutoff=True)
-        self.state = 'HOLD'
-        if self.pose_valid():
-            p = self.position
-            self.hold_target = (p.x, p.y, p.z)
-        else:
-            self.hold_target = None
         return response
 
     def send_position(self, target):
@@ -724,6 +774,11 @@ class FlightBridge(Node):
             self.yaw_mode = 'ZERO_VELOCITY'
             self.px4_adapter.velocity_ned((0., 0., 0.))
 
+    def front_visual_session_active(self):
+        return self.state in (
+            'FRONT_ALIGNING', 'FRONT_VISUAL_HOLD', 'FRONT_ALIGNED_HOLD',
+            'IMPACT')
+
     def standby_setpoint(self):
         # PX4 requires a setpoint stream before the RC can select OFFBOARD.
         # These setpoints do not take control in a manual flight mode.
@@ -761,7 +816,11 @@ class FlightBridge(Node):
             self.clear_command('PX4_STATUS_STALE', cutoff=True)
             self.takeoff_target = None
             if self.status.armed:
-                self.hold_position('PX4_STATUS_STALE')
+                self.hold_position(
+                    'PX4_STATUS_STALE',
+                    state=('IMPACT' if self.state == 'IMPACT' else
+                           'FRONT_VISUAL_HOLD' if self.front_visual_session_active()
+                           else 'HOLD'))
             else:
                 self.state = 'IDLE'
                 self.standby_setpoint()
@@ -794,7 +853,19 @@ class FlightBridge(Node):
             self.standby_setpoint()
             return
 
-#这是撞击中最核心的部分
+        if self.state == 'FRONT_VISUAL_HOLD':
+            target_age = self.now() - self.front_visual_alignment_at
+            if (self.pose_valid() and self.front_visual_alignment_target is not None and
+                    target_age <= float(self.p('front_visual_alignment_target_timeout'))):
+                self.state = 'FRONT_ALIGNING'
+                self.front_visual_alignment_started = self.now()
+                self.front_visual_aligned_since = None
+                self.hold_reason = ''
+            else:
+                self.hold_position(
+                    self.hold_reason or 'WAITING_FOR_FRONT_VISUAL_ALIGNMENT',
+                    state='FRONT_VISUAL_HOLD')
+                return
         if self.state == 'IMPACT':
             if not active or not self.status.armed:
                 self.impact_active = False
@@ -802,30 +873,85 @@ class FlightBridge(Node):
                 self.standby_setpoint()
                 return
             if (not self.impact_active or
-                    not 0 <= self.now() - self.impact_command_at <=
+                    self.now() - self.impact_command_at >
                     float(self.p('impact_command_timeout')) or
                     self.impact_command is None):
-                self.hold_position(
-                    'WAITING_FOR_IMU_IMPACT_COMMAND', state='IMPACT')
+                self.hold_position('WAITING_FOR_VISUAL_IMPACT_COMMAND',
+                                   state='IMPACT')
                 return
             self.velocity_active = True
-            self.yaw_mode = 'IMU_IMPACT'
-            self.command_clamped = False
+            self.yaw_mode = 'VISUAL_IMPACT'
             self.px4_adapter.velocity_body(
                 self.impact_command, 0., self.position.heading,
                 **({'yaw_ned': self.initial_heading}
-                   if not self.p('yaw_control') and
-                   self.initial_heading is not None else {}))
-            self.trajectory_status = 'IMU_IMPACT'
+                   if not self.p('yaw_control') and self.initial_heading is not None
+                   else {}))
+            self.trajectory_status = 'VISUAL_IMPACT'
             return
+        if self.state == 'FRONT_ALIGNED_HOLD':
+            if self.hold_reason:
+                reason = self.hold_reason
+            else:
+                reason = 'FRONT_VISUAL_ALIGNMENT_COMPLETE'
+            self.hold_position(reason, state=self.state)
+            return
+        if self.state == 'FRONT_ALIGNING':
+            if not active or not self.status.armed:
+                self.state = 'IDLE'
+                self.front_visual_alignment_started = self.front_visual_aligned_since = None
+                self.standby_setpoint()
+                return
 
-        if self.state == 'IMPACT_HOLD':
-            self.hold_position(
-                self.impact_state or 'WAITING_FOR_NAVIGATION_RESUME',
-                state='IMPACT_HOLD')
-            return
+            elapsed = self.now() - self.front_visual_alignment_started
+            target_age = self.now() - self.front_visual_alignment_at
+            if elapsed >= float(self.p('front_visual_alignment_timeout')) or not self.pose_valid():
+                self.hold_position('FRONT_VISUAL_ALIGNMENT_TIMEOUT' if self.pose_valid()
+                                   else 'FRONT_VISUAL_ALIGNMENT_POSITION_UNAVAILABLE',
+                                   state='FRONT_VISUAL_HOLD')
+                self.front_visual_alignment_started = self.front_visual_aligned_since = None
+                return
+            if (self.front_visual_alignment_target is None or
+                    target_age > float(self.p('front_visual_alignment_target_timeout'))):
+                self.hold_position('WAITING_FOR_FRONT_VISUAL_ALIGNMENT',
+                                   state='FRONT_VISUAL_HOLD')
+                self.front_visual_alignment_started = self.front_visual_aligned_since = None
+                return
+
+            p = self.front_visual_alignment_target.pose.position
+            error_x = p.x - float(self.p('front_visual_alignment_distance'))
+            error_y, error_z = p.y, p.z
+            desired = front_alignment_velocity(
+                error_x, error_y, error_z,
+                (float(self.p('front_visual_alignment_gain_x')),
+                 float(self.p('front_visual_alignment_gain_y')),
+                 float(self.p('front_visual_alignment_gain_z'))),
+                float(self.p('front_visual_alignment_max_speed')))
+            self.velocity_active = True
+            self.yaw_mode = 'FRONT_VISUAL_ALIGNMENT'
+            self.px4_adapter.velocity_body(
+                desired, 0., self.position.heading,
+                **({'yaw_ned': self.initial_heading}
+                   if not self.p('yaw_control') and self.initial_heading is not None
+                   else {}))
+            aligned = front_alignment_ready(
+                error_x, error_y, error_z, self.front_visual_alignment_speed(),
+                float(self.p('front_visual_alignment_position_tolerance')),
+                float(self.p('front_visual_alignment_speed_tolerance')))
+            if not aligned:
+                self.front_visual_aligned_since = None
+                self.trajectory_status = 'FRONT_VISUAL_ALIGNMENT_CORRECTING'
+            elif self.front_visual_aligned_since is None:
+                self.front_visual_aligned_since = self.now()
+                self.trajectory_status = 'FRONT_VISUAL_ALIGNMENT_STABLE'
+            elif self.now() - self.front_visual_aligned_since >= float(
+                    self.p('front_visual_alignment_stable_time')):
+                self.front_visual_alignment_started = self.front_visual_aligned_since = None
+                self.hold_position('FRONT_VISUAL_ALIGNMENT_COMPLETE',
+                                   state='FRONT_ALIGNED_HOLD')
+                self.trajectory_status = 'FRONT_VISUAL_ALIGNMENT_COMPLETE'
+
 #这是视觉对齐中最核心的部分，当收到降落命令并处于视觉对齐模式后开始对齐
-        if self.state == 'ALIGNING':
+        elif self.state == 'ALIGNING':
 
             if not active or not self.status.armed:
                 self.state = 'IDLE'
@@ -886,7 +1012,7 @@ class FlightBridge(Node):
                 self.visual_alignment_started = self.visual_aligned_since = None
                 self.trajectory_status = 'VISUAL_ALIGNMENT_COMPLETE'
 
-#以下是原本的内容
+#一下是原本的内容
         elif self.state == 'LANDING':
             if self.status is not None and self.status.mode == 'AUTO.LAND':
                 self.landing_mode_seen = True

@@ -1,12 +1,13 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>imu_impact</name>
+  <name>visual_impact</name>
   <version>0.1.0</version>
-  <description>IMU-assisted forward impact with mandatory timed retreat.</description>
+  <description>Repeatable visual impact, blind approach, and retreat controller.</description>
   <maintainer email="team@example.com">one_drone</maintainer>
   <license>MIT</license>
   <buildtool_depend>ament_python</buildtool_depend>
   <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
   <depend>rclpy</depend>
   <depend>sensor_msgs</depend>
   <depend>std_msgs</depend>

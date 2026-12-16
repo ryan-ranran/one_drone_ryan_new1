@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'imu_impact'
+package_name = 'visual_impact'
 setup(
     name=package_name,
     version='0.1.0',
@@ -15,11 +15,11 @@ setup(
     zip_safe=True,
     maintainer='one_drone',
     maintainer_email='team@example.com',
-    description='IMU-assisted forward impact with mandatory timed retreat',
+    description='Repeatable visual impact, blind approach, and retreat controller',
     license='MIT',
     entry_points={
         'console_scripts': [
-            'imu_impact = imu_impact.impact_node:main',
+            'visual_impact = visual_impact.impact_node:main',
         ],
     },
 )

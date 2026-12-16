@@ -1,5 +1,6 @@
 #include <cerrno>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
@@ -17,6 +18,7 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/compressed_image.hpp>
 #include <sensor_msgs/msg/image.hpp>
 
@@ -41,20 +43,39 @@ public:
     frame_id_ = declare_parameter<std::string>("frame_id", "ov9782_camera");
     left_topic_ = declare_parameter<std::string>("left_topic", "/camera/ov9782/left/image_raw");
     right_topic_ = declare_parameter<std::string>("right_topic", "/camera/ov9782/right/image_raw");
+    left_info_topic_ = declare_parameter<std::string>(
+      "left_info_topic", "/camera/ov9782/left/camera_info");
+    right_info_topic_ = declare_parameter<std::string>(
+      "right_info_topic", "/camera/ov9782/right/camera_info");
     combined_topic_ = declare_parameter<std::string>("combined_topic", "/camera/ov9782/combined/image_compressed");
     buffer_count_ = declare_parameter<int>("buffer_count", 4);
+    left_intrinsics_ = declare_parameter<std::vector<double>>(
+      "left_intrinsics", std::vector<double>{});
+    left_distortion_ = declare_parameter<std::vector<double>>(
+      "left_distortion", std::vector<double>{});
+    right_intrinsics_ = declare_parameter<std::vector<double>>(
+      "right_intrinsics", std::vector<double>{});
+    right_distortion_ = declare_parameter<std::vector<double>>(
+      "right_distortion", std::vector<double>{});
 
-    //检验一下参数  
     if (width_ <= 0 || width_ % 2 != 0 || height_ <= 0 || fps_ <= 0 ||
       buffer_count_ < 2)
     {
       throw std::invalid_argument(
               "width must be positive and even; height, fps and buffer_count must be valid");
     }
-    //发布融合话题，左右话题
+    validate_camera_info(
+      "left", left_intrinsics_, left_distortion_);
+    validate_camera_info(
+      "right", right_intrinsics_, right_distortion_);
+
     auto qos = rclcpp::SensorDataQoS().keep_last(1);
     left_publisher_ = create_publisher<sensor_msgs::msg::Image>(left_topic_, qos);
     right_publisher_ = create_publisher<sensor_msgs::msg::Image>(right_topic_, qos);
+    left_info_publisher_ =
+      create_publisher<sensor_msgs::msg::CameraInfo>(left_info_topic_, qos);
+    right_info_publisher_ =
+      create_publisher<sensor_msgs::msg::CameraInfo>(right_info_topic_, qos);
     if (publish_mjpeg_) {
       compressed_publisher_ =
         create_publisher<sensor_msgs::msg::CompressedImage>(combined_topic_, qos);
@@ -127,6 +148,12 @@ public:
 
       left_publisher_->publish(make_image(left, stamp, frame_id_ + "_left"));
       right_publisher_->publish(make_image(right, stamp, frame_id_ + "_right"));
+      left_info_publisher_->publish(
+        make_camera_info(
+          left_intrinsics_, left_distortion_, stamp, frame_id_ + "_left"));
+      right_info_publisher_->publish(
+        make_camera_info(
+          right_intrinsics_, right_distortion_, stamp, frame_id_ + "_right"));
       if (publish_mjpeg_ && compressed_publisher_) {
         auto message = std::make_unique<sensor_msgs::msg::CompressedImage>();
         message->header.stamp = stamp;
@@ -176,6 +203,62 @@ private:
   static double milliseconds(const Clock::time_point start, const Clock::time_point end)
   {
     return std::chrono::duration<double, std::milli>(end - start).count();
+  }
+
+  static void validate_camera_info(
+    const std::string & side, const std::vector<double> & intrinsics,
+    const std::vector<double> & distortion)
+  {
+    if (intrinsics.size() != 4 || distortion.size() != 4) {
+      throw std::invalid_argument(
+              side + " camera info requires four intrinsics and four distortion coefficients");
+    }
+    for (const double value : intrinsics) {
+      if (!std::isfinite(value)) {
+        throw std::invalid_argument(side + " intrinsics must be finite");
+      }
+    }
+    for (const double value : distortion) {
+      if (!std::isfinite(value)) {
+        throw std::invalid_argument(side + " distortion coefficients must be finite");
+      }
+    }
+    if (intrinsics[0] <= 0.0 || intrinsics[1] <= 0.0) {
+      throw std::invalid_argument(side + " focal lengths must be positive");
+    }
+  }
+
+  std::unique_ptr<sensor_msgs::msg::CameraInfo> make_camera_info(
+    const std::vector<double> & intrinsics, const std::vector<double> & distortion,
+    const builtin_interfaces::msg::Time & stamp, const std::string & frame_id) const
+  {
+    auto message = std::make_unique<sensor_msgs::msg::CameraInfo>();
+    message->header.stamp = stamp;
+    message->header.frame_id = frame_id;
+    message->width = static_cast<std::uint32_t>(width_ / 2);
+    message->height = static_cast<std::uint32_t>(height_);
+    message->distortion_model = "plumb_bob";
+    message->d = distortion;
+    const double fx = intrinsics[0];
+    const double fy = intrinsics[1];
+    const double cx = intrinsics[2];
+    const double cy = intrinsics[3];
+    message->k = {
+      fx, 0.0, cx,
+      0.0, fy, cy,
+      0.0, 0.0, 1.0
+    };
+    message->r = {
+      1.0, 0.0, 0.0,
+      0.0, 1.0, 0.0,
+      0.0, 0.0, 1.0
+    };
+    message->p = {
+      fx, 0.0, cx, 0.0,
+      0.0, fy, cy, 0.0,
+      0.0, 0.0, 1.0, 0.0
+    };
+    return message;
   }
 
   static int checked_ioctl(int fd, unsigned long request, void * argument)
@@ -339,7 +422,13 @@ private:
   std::string frame_id_;
   std::string left_topic_;
   std::string right_topic_;
+  std::string left_info_topic_;
+  std::string right_info_topic_;
   std::string combined_topic_;
+  std::vector<double> left_intrinsics_;
+  std::vector<double> left_distortion_;
+  std::vector<double> right_intrinsics_;
+  std::vector<double> right_distortion_;
   int width_ = 1280;
   int height_ = 480;
   int fps_ = 120;
@@ -351,6 +440,8 @@ private:
   std::vector<MappedBuffer> buffers_;
   rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr left_publisher_;
   rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr right_publisher_;
+  rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr left_info_publisher_;
+  rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr right_info_publisher_;
   rclcpp::Publisher<sensor_msgs::msg::CompressedImage>::SharedPtr compressed_publisher_;
   Clock::time_point stats_started_at_;
   std::uint64_t published_frames_ = 0;
